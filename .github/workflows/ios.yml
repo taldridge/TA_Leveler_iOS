@@ -22,7 +22,7 @@ on:
 
 jobs:
   build-test:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
@@ -37,13 +37,13 @@ jobs:
           xcodebuild test \
             -project TALeveler.xcodeproj \
             -scheme TALeveler \
-            -destination 'platform=iOS Simulator,name=iPhone 15,OS=latest' \
+            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
             CODE_SIGNING_ALLOWED=NO
 
   testflight:
     if: github.event_name == 'workflow_dispatch' && inputs.upload_testflight
     needs: build-test
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
