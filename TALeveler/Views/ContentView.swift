@@ -1,0 +1,56 @@
+import SwiftUI
+
+struct ContentView: View {
+    @EnvironmentObject private var viewModel: LevelerViewModel
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 16) {
+                    ConnectionCard()
+                    if viewModel.isConnected {
+                        StatusCard()
+                        SetupCard()
+                    }
+                    if let error = viewModel.errorMessage {
+                        Text(error)
+                            .font(.callout)
+                            .foregroundStyle(Theme.accentRed)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .padding()
+            }
+            .background(Theme.background.ignoresSafeArea())
+            .navigationTitle("TA Leveler")
+            .toolbarBackground(Theme.background, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+        }
+        .tint(Theme.accent)
+    }
+}
+
+/// Card container with the night palette.
+struct NightCard<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(Theme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+struct CardTitle: View {
+    let text: String
+
+    var body: some View {
+        Text(text.uppercased())
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Theme.secondaryText)
+    }
+}
