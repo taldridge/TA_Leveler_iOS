@@ -42,7 +42,7 @@ targets:
         # Placeholder bundle id — change to your team prefix if
         # com.taastro is not registered to your Apple Developer team.
         PRODUCT_BUNDLE_IDENTIFIER: com.taastro.taleveler
-        PRODUCT_NAME: TA Leveler
+        PRODUCT_NAME: TALeveler
         TARGETED_DEVICE_FAMILY: "1,2"
         ENABLE_PREVIEWS: "YES"
   TALevelerTests:
