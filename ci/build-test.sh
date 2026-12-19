@@ -4,11 +4,21 @@
 # without the workflows permission.
 set -euo pipefail
 
+# The macos-15 image carries several Xcodes; the default (16.4)
+# has no matching simulator runtime installed, which makes
+# xcodebuild fail with exit 70 / placeholder destinations only.
+# Select the newest installed Xcode, whose runtime the image
+# does carry.
+XCODE_APP="$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1 || true)"
+if [ -n "$XCODE_APP" ]; then
+  echo "Selecting $XCODE_APP"
+  sudo xcode-select -s "$XCODE_APP/Contents/Developer" || true
+fi
+echo "::notice::$(xcodebuild -version | tr '\n' ' ')"
+xcrun simctl list runtimes || true
+
 command -v xcodegen >/dev/null || brew install xcodegen
 xcodegen generate
-
-xcodebuild -version
-xcrun simctl list runtimes || true
 
 # Print the UDID of the newest available iPhone simulator, or
 # nothing if the runner has no iPhone simulator device at all.
@@ -68,7 +78,7 @@ fi
 xcrun simctl list devices available || true
 
 if [ -z "$UDID" ]; then
-  echo "ERROR: no iPhone simulator available after download/create." >&2
+  echo "::error::no iPhone simulator available after download/create"
   xcodebuild -project TALeveler.xcodeproj -scheme TALeveler -showdestinations || true
   exit 1
 fi
