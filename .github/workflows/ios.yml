@@ -32,6 +32,9 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
+      - name: Install iOS simulator runtime
+        run: xcodebuild -downloadPlatform iOS
+      
       - name: Build and test (iOS Simulator, unsigned)
         run: |
           xcodebuild test \
