@@ -7,12 +7,14 @@ on:
       - "TALevelerTests/**"
       - "project.yml"
       - ".github/workflows/ios.yml"
+      - "ci/**"
   pull_request:
     paths:
-      - "TALeveler/**"
-      - "TALevelerTests/**"
-      - "project.yml"
-      - ".github/workflows/ios.yml"
+     - "TALeveler/**"
+     - "TALevelerTests/**"
+     - "project.yml"
+     - ".github/workflows/ios.yml"
+     - "ci/**"
   workflow_dispatch:
     inputs:
       upload_testflight:
@@ -25,23 +27,9 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate Xcode project
-        run: xcodegen generate
-
-      - name: Install iOS simulator runtime
-        run: xcodebuild -downloadPlatform iOS
+      - name: Build and test
+      run: bash ci/build-test.sh
       
-      - name: Build and test (iOS Simulator, unsigned)
-        run: |
-          xcodebuild test \
-            -project TALeveler.xcodeproj \
-            -scheme TALeveler \
-            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
-            CODE_SIGNING_ALLOWED=NO
 
   testflight:
     if: github.event_name == 'workflow_dispatch' && inputs.upload_testflight
