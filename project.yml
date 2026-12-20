@@ -22,6 +22,7 @@ targets:
       path: TALeveler/Info.plist
       properties:
         CFBundleDisplayName: TA Leveler
+        ITSAppUsesNonExemptEncryption: false
         NSBluetoothAlwaysUsageDescription: >-
           TA Leveler connects to your mount leveler board over
           Bluetooth to show heading and level, and to set its
