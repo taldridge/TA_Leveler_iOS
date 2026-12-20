@@ -32,15 +32,15 @@ jobs:
       
 
   testflight:
-  if: github.event_name == 'workflow_dispatch' && inputs.upload_testflight
-  needs: build-test
-  runs-on: macos-15
-  env:
-    APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-    ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-    ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-    ASC_PRIVATE_KEY_BASE64: ${{ secrets.ASC_PRIVATE_KEY_BASE64 }}
-  steps:
-    - uses: actions/checkout@v4
-    - name: Archive and upload to TestFlight
-      run: bash ci/testflight.sh
+    if: github.event_name == 'workflow_dispatch' && inputs.upload_testflight
+    needs: build-test
+    runs-on: macos-15
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_PRIVATE_KEY_BASE64: ${{ secrets.ASC_PRIVATE_KEY_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archive and upload to TestFlight
+        run: bash ci/testflight.sh
