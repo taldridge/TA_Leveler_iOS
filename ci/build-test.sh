@@ -22,6 +22,7 @@ fi
 echo "::notice::$(xcodebuild -version | tr '\n' ' ')"
 xcrun simctl list runtimes || true
 
+python3 ci/make-icon.py
 command -v xcodegen >/dev/null || brew install xcodegen
 xcodegen generate
 
