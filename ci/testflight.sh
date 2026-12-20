@@ -75,6 +75,8 @@ cat > build/ExportOptions.plist <<EOF
   <string>app-store-connect</string>
   <key>teamID</key>
   <string>${APPLE_TEAM_ID}</string>
+  <key>destination</key>
+  <string>upload</string>
   <key>signingStyle</key>
   <string>automatic</string>
   <key>uploadSymbols</key>
@@ -92,10 +94,6 @@ xcodebuild -exportArchive \
   -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
   -authenticationKeyPath "$KEY_PATH"
 
-IPA="$(ls build/export/*.ipa)"
-echo "Uploading $IPA"
-xcrun altool --upload-app \
-  --type ios \
-  --file "$IPA" \
-  --apiKey "$ASC_KEY_ID" \
-  --apiIssuer "$ASC_ISSUER_ID"
+# destination=upload in ExportOptions makes -exportArchive
+# upload directly; altool --upload-app is deprecated in Xcode 26.
+echo "::notice::Upload to App Store Connect submitted"
