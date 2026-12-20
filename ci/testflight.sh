@@ -50,6 +50,8 @@ printf '%s' "$ASC_PRIVATE_KEY_BASE64" | tr -d ' \t\r\n' \
 chmod 600 "$KEY_PATH"
 grep -q "BEGIN PRIVATE KEY" "$KEY_PATH"
 
+python3 ci/asc-preflight.py "$KEY_PATH" "$ASC_KEY_ID" "$ASC_ISSUER_ID"
+
 # Build number from the run number so repeat uploads are not
 # rejected as duplicates of build 1.
 xcodebuild archive \
