@@ -57,17 +57,20 @@ python3 ci/asc-preflight.py "$KEY_PATH" "$ASC_KEY_ID" "$ASC_ISSUER_ID"
 
 # Build number from the run number so repeat uploads are not
 # rejected as duplicates of build 1.
+# Archive UNSIGNED, sign once at export. With automatic signing
+# the archive step wants a development profile, which requires a
+# registered device ("Your team has no devices..."); an App Store
+# export needs no device. This app embeds no frameworks or
+# extensions, so export-time signing covers everything.
 xcodebuild archive \
   -project TALeveler.xcodeproj \
   -scheme TALeveler \
   -destination 'generic/platform=iOS' \
   -archivePath build/TALeveler.xcarchive \
-  -allowProvisioningUpdates \
-  -authenticationKeyID "$ASC_KEY_ID" \
-  -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-  -authenticationKeyPath "$KEY_PATH" \
   DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-  CODE_SIGN_STYLE=Automatic \
+  CODE_SIGNING_ALLOWED=NO \
+  CODE_SIGNING_REQUIRED=NO \
+  CODE_SIGN_IDENTITY="" \
   CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-1}"
 
 mkdir -p build
