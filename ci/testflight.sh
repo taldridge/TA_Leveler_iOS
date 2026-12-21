@@ -8,7 +8,7 @@ set -euo pipefail
 # Mirror output to a log; on failure emit the tail as an
 # annotation so it is visible without sign-in-gated logs.
 exec > >(tee /tmp/testflight.log) 2>&1
-trap 'echo "::error::TestFlight tail: $(tail -25 /tmp/testflight.log | tr "\n" "|")"' ERR
+trap 'echo "::error::TestFlight tail: $(tail -60 /tmp/testflight.log | tr "\n" "|")"' ERR
 set -x
 
 # Fail early, naming any missing secret (never its value).
