@@ -51,6 +51,7 @@ chmod 600 "$KEY_PATH"
 grep -q "BEGIN PRIVATE KEY" "$KEY_PATH"
 
 echo "::notice::secret lengths key_id=${#ASC_KEY_ID} issuer=${#ASC_ISSUER_ID} b64=${#ASC_PRIVATE_KEY_BASE64} team=${#APPLE_TEAM_ID}"
+echo "::notice::secret fingerprints b64sha=$(printf %s "$ASC_PRIVATE_KEY_BASE64" | tr -d ' \t\r\n' | shasum -a 256 | cut -c1-12) keyidsha=$(printf %s "$ASC_KEY_ID" | shasum -a 256 | cut -c1-12) issuersha=$(printf %s "$ASC_ISSUER_ID" | shasum -a 256 | cut -c1-12)"
 python3 ci/asc-preflight.py "$KEY_PATH" "$ASC_KEY_ID" "$ASC_ISSUER_ID"
 
 # Build number from the run number so repeat uploads are not
