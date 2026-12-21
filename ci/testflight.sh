@@ -48,6 +48,7 @@ KEY_PATH="$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
 printf '%s' "$ASC_PRIVATE_KEY_BASE64" | tr -d ' \t\r\n' \
   | base64 --decode > "$KEY_PATH"
 chmod 600 "$KEY_PATH"
+echo "::notice::decoded key bytes=$(wc -c < "$KEY_PATH" | tr -d " ") header=$(grep -c "BEGIN PRIVATE KEY" "$KEY_PATH" || true)"
 grep -q "BEGIN PRIVATE KEY" "$KEY_PATH"
 
 echo "::notice::secret lengths key_id=${#ASC_KEY_ID} issuer=${#ASC_ISSUER_ID} b64=${#ASC_PRIVATE_KEY_BASE64} team=${#APPLE_TEAM_ID}"
