@@ -7,11 +7,13 @@ struct ContentView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
+                    InstrumentView()
                     ConnectionCard()
                     if viewModel.isConnected {
                         StatusCard()
                         SetupCard()
                     }
+                    NINACard()
                     if let error = viewModel.errorMessage {
                         Text(error)
                             .font(.callout)
