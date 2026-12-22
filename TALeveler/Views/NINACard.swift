@@ -1,22 +1,13 @@
 import SwiftUI
 
-/// NINA link for TPPA (Three Point Polar Alignment) use.
-///
-/// Design (not yet live — needs the NINA side pinned down):
-/// NINA's Advanced API plugin exposes a local HTTP API on the
-/// imaging PC (default port 1888), e.g.
-///   GET /v2/api/equipment/mount/info
-///   GET /v2/api/application/info
-/// TPPA itself is a NINA plugin; whether it exposes alignment
-/// error over that API needs checking against the installed
-/// plugin version. Until verified, this card only stores the
-/// host/port and probes reachability — it does not claim TPPA
-/// data it cannot see.
+/// NINA link for TPPA (Three Point Polar Alignment) use, via the
+/// Advanced API (ninaAPI) WebSocket ws://<PC>:1888/v2/tppa
+/// (TPPA plugin >= 2.2.4.1). Error units are not stated in the
+/// spec; values shown raw until confirmed against the NINA screen.
 struct NINACard: View {
     @AppStorage("ninaHost") private var host = ""
     @AppStorage("ninaPort") private var port = "1888"
-    @State private var probeResult: String?
-    @State private var probing = false
+    @StateObject private var tppa = TPPAClient()
 
     var body: some View {
         NightCard {
@@ -33,44 +24,57 @@ struct NINACard: View {
                     .keyboardType(.numberPad)
             }
 
-            Button(probing ? "Checking…" : "Check connection") {
-                probe()
-            }
-            .disabled(host.isEmpty || probing)
+            HStack(spacing: 12) {
+                Button(tppa.connected ? "Disconnect" : "Connect") {
+                    if tppa.connected {
+                        tppa.disconnect()
+                    } else {
+                        tppa.connect(host: host.trimmingCharacters(in: .whitespaces),
+                                     port: Int(port) ?? 1888)
+                    }
+                }
+                .disabled(host.isEmpty)
 
-            if let probeResult {
-                Text(probeResult)
-                    .font(.caption.monospaced())
+                if tppa.connected {
+                    Button("Start") { tppa.send(action: "start-alignment") }
+                    Button("Stop") { tppa.send(action: "stop-alignment") }
+                }
+            }
+
+            if let a = tppa.alignment {
+                VStack(alignment: .leading, spacing: 2) {
+                    errorLine("Azimuth error", a.AzimuthError)
+                    errorLine("Altitude error", a.AltitudeError)
+                    errorLine("Total error", a.TotalError)
+                }
+                Text("Units unconfirmed — compare with NINA screen on first run.")
+                    .font(.caption)
+                    .foregroundStyle(Theme.secondaryText)
+            } else if tppa.connected {
+                Text("Connected. Waiting for TPPA data…")
+                    .font(.caption)
                     .foregroundStyle(Theme.secondaryText)
             }
 
-            Text("Requires NINA's Advanced API plugin on the imaging PC, same network. TPPA error readout pending verification against the plugin's API.")
+            if let lastError = tppa.lastError {
+                Text(lastError)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(Theme.accentRed)
+            }
+
+            Text("Requires NINA's Advanced API plugin and TPPA ≥ 2.2.4.1 on the imaging PC, same network.")
                 .font(.caption)
                 .foregroundStyle(Theme.secondaryText)
         }
     }
 
-    private func probe() {
-        probing = true
-        probeResult = nil
-        let host = self.host.trimmingCharacters(in: .whitespaces)
-        let port = Int(self.port) ?? 1888
-        Task {
-            defer { probing = false }
-            guard let url = URL(string: "http://\(host):\(port)/v2/api/application/info") else {
-                probeResult = "Bad host/port."
-                return
-            }
-            var request = URLRequest(url: url)
-            request.timeoutInterval = 5
-            do {
-                let (data, response) = try await URLSession.shared.data(for: request)
-                let code = (response as? HTTPURLResponse)?.statusCode ?? 0
-                let body = String(data: data.prefix(160), encoding: .utf8) ?? ""
-                probeResult = "HTTP \(code) \(body)"
-            } catch {
-                probeResult = "Unreachable: \(error.localizedDescription)"
-            }
+    private func errorLine(_ label: String, _ value: Double?) -> some View {
+        HStack {
+            Text(label).foregroundStyle(Theme.secondaryText)
+            Spacer()
+            Text(value.map { String(format: "%+.3f", $0) } ?? "—")
+                .font(.title3.weight(.semibold).monospacedDigit())
+                .foregroundStyle(Theme.primaryText)
         }
     }
 }
