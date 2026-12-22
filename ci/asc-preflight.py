@@ -65,6 +65,17 @@ try:
         apps=[a["attributes"]["bundleId"] for a in data.get("data",[])]
         print(f"::notice::ASC API preflight HTTP {resp.status} "
               f"apps={','.join(apps) or 'none'}")
+        # Export with destination=upload fails with the opaque
+        # "Error Downloading App Information" when no App Store
+        # Connect app record matches the archive's bundle ID.
+        # Fail here instead, in seconds, naming what Apple sees.
+        expected = "com.taastro.taleveler"
+        if expected not in apps:
+            print(f"::error::No App Store Connect app record for "
+                  f"{expected}; records visible to this key: "
+                  f"{','.join(apps) or 'none'} — create/fix the app "
+                  f"record with exactly that bundle ID, then redispatch")
+            sys.exit(2)
 except urllib.error.HTTPError as e:
     print(f"::error::ASC API preflight HTTP {e.code} "
           "(key/issuer rejected)")
