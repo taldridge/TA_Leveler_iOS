@@ -13,7 +13,10 @@ struct ContentView: View {
                         StatusCard()
                         SetupCard()
                     }
-                    NINACard()
+                    PremiumGateView(feature: "NINA link (TPPA)") {
+                        NINACard()
+                    }
+                    PremiumCard()
                     if let error = viewModel.errorMessage {
                         Text(error)
                             .font(.callout)
