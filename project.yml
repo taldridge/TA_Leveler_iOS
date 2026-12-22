@@ -28,9 +28,14 @@ targets:
           Bluetooth to show heading and level, and to set its
           location and time.
         NSLocationWhenInUseUsageDescription: >-
-          TA Leveler uses your location once, when you tap
-          "Set location & time", to write coordinates to the board
-          so it can compute true north.
+          TA Leveler uses your location for true-north heading,
+          polar alignment target latitude, and writing coordinates
+          to the board so it can compute true north.
+        NSLocalNetworkUsageDescription: >-
+          TA Leveler connects to NINA on your imaging PC over the
+          local network for polar alignment (TPPA) status.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
