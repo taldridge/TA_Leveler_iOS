@@ -17,6 +17,11 @@ struct LEDRingView: View {
     /// Magnetic-north hash bearing in radians (0 = top/N rel. to
     /// device), drawn as a short radial tick outside the outer ring.
     var declinationHashRadians: Double? = nil
+    /// Analog level bubble: (x, y) in ring units (outer ring = 1,
+    /// y up), radius in same units. Drawn as a translucent red
+    /// disc; LED brightness should be computed from bubble
+    /// coverage of each LED.
+    var bubble: (x: Double, y: Double, radius: Double)? = nil
     var showNorthMarker = true
 
     private let red = Color(red: 0.55, green: 0.02, blue: 0.02)
@@ -42,6 +47,17 @@ struct LEDRingView: View {
                     led(level: level(12 + i, on: innerOn.contains(i)), size: side * 0.06)
                         .position(x: c + side * 0.24 * sin(angle(i, 6)),
                                   y: c - side * 0.24 * cos(angle(i, 6)))
+                }
+                if let bubble {
+                    Circle()
+                        .fill(red.opacity(0.22))
+                        .overlay(Circle().stroke(red.opacity(0.7), lineWidth: 1.5))
+                        .frame(width: side * 0.84 * bubble.radius * 2,
+                               height: side * 0.84 * bubble.radius * 2)
+                        .position(x: c + side * 0.42 * bubble.x,
+                                  y: c - side * 0.42 * bubble.y)
+                        .animation(.easeOut(duration: 0.12), value: bubble.x)
+                        .animation(.easeOut(duration: 0.12), value: bubble.y)
                 }
                 if let declinationHashRadians {
                     Capsule()
