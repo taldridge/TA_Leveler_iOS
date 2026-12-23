@@ -6,7 +6,7 @@ set -euo pipefail
 # Mirror output to a log; on failure emit the tail as an
 # annotation so it is visible without sign-in-gated logs.
 exec > >(tee /tmp/ci.log) 2>&1
-trap 'echo "::error::CI tail: $(tail -25 /tmp/ci.log | tr "\n" "|")"' ERR
+trap 'echo "::error::CI errors: $(grep -E "error:" /tmp/ci.log | head -20 | tr "\n" "|")"; echo "::error::CI tail: $(tail -25 /tmp/ci.log | tr "\n" "|")"' ERR
 set -x
 
 # The macos-15 image carries several Xcodes; the default (16.4)
