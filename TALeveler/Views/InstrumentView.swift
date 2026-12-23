@@ -182,14 +182,6 @@ struct InstrumentView: View {
         return b
     }
 
-    /// Magnetic interference: phone heading accuracy degraded
-    /// (steel nearby / uncalibrated). Ruler flag comes from
-    /// firmware later (raw field vs WMM magnitude).
-    private var magneticInterference: Bool {
-        guard !usingRuler, let acc = sensors.headingAccuracyDeg else { return false }
-        return acc < 0 || acc > 15
-    }
-
     /// Polar-alignment proximity, from phone/ruler sensors or,
     /// when connected, TPPA total error (units unconfirmed —
     /// assumed arcminutes until checked against NINA).
