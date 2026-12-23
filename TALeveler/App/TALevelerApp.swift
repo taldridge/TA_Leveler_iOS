@@ -4,6 +4,8 @@ import UIKit
 @main
 struct TALevelerApp: App {
     init() {
+        // Night instrument: never auto-dim/lock while in use.
+        UIApplication.shared.isIdleTimerDisabled = true
         // Red nav-bar title (toolbarForegroundStyle is macOS-only).
         let appearance = UINavigationBarAppearance()
         appearance.configureWithOpaqueBackground()
