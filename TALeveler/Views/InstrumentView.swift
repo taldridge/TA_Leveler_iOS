@@ -10,6 +10,8 @@ import SwiftUI
 /// phone/ruler along the polar axis is assumed (see readout target).
 struct InstrumentView: View {
     @EnvironmentObject private var viewModel: LevelerViewModel
+    @EnvironmentObject private var tppa: TPPAClient
+    @State private var lastPAState: PAState = .outside
     @StateObject private var sensors = PhoneSensors()
     @State private var mode: Mode = .level
 
@@ -64,13 +66,21 @@ struct InstrumentView: View {
             .pickerStyle(.segmented)
             .colorMultiply(red)
 
-            LEDRingView(outerOn: outerOn, innerOn: innerOn, centerOn: centerOn)
-                .frame(maxWidth: 320)
+            TimelineView(.periodic(from: .now, by: 0.25)) { ctx in
+                LEDRingView(outerOn: outerOn, innerOn: innerOn,
+                            centerOn: polarCenterOn(at: ctx.date),
+                            brightness: mode == .level ? levelBrightness : nil,
+                            pointerRadians: mode == .compass ? headingDeg.map { -$0 * .pi / 180 } : nil,
+                            declinationHashRadians: mode == .compass ? declinationHashRadians : nil)
+                    .frame(maxWidth: 320)
+            }
 
             Text(readout)
                 .font(.system(.title3, design: .monospaced))
                 .foregroundStyle(red)
                 .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.5)
 
             Divider().background(redDim)
 
@@ -85,6 +95,15 @@ struct InstrumentView: View {
         }
         .padding()
         .background(Color.black)
+        .onChange(of: paState) { _, new in
+            guard mode == .polar, new != lastPAState else { return }
+            lastPAState = new
+            switch new {
+            case .coarse: BeepPlayer.shared.beep()
+            case .final: BeepPlayer.shared.successTone()
+            case .outside: break
+            }
+        }
     }
 
     // MARK: LED logic
@@ -122,6 +141,82 @@ struct InstrumentView: View {
         }
     }
 
+    /// Level bubble on a log tilt scale with cross-fade: radius
+    /// fraction f = log10(1 + tilt/0.05°) / log10(1 + 5°/0.05°),
+    /// so 0.05° is just off center, ~0.5° mid-ring, 5° pegs the
+    /// outer ring. Brightness interpolates between adjacent LEDs
+    /// radially and azimuthally instead of snapping.
+    private var levelBrightness: [Double] {
+        var b = [Double](repeating: 0, count: 19)
+        let f = min(log10(1 + tiltDeg / 0.05) / log10(1 + 5.0 / 0.05), 1)
+        // Radial position in ring units: 0 center, 1 inner, 2 outer.
+        let r = f * 2
+        func ringWeights(_ ringR: Double) -> Double {
+            max(0, 1 - abs(r - ringR))
+        }
+        b[18] = ringWeights(0)
+        // Azimuthal cross-fade between the two nearest LEDs.
+        func fill(ring: Int, count: Int, offset: Int) {
+            let w = ringWeights(Double(ring))
+            guard w > 0 else { return }
+            let step = 2 * Double.pi / Double(count)
+            var pos = tiltAzimuth / step
+            pos = pos.truncatingRemainder(dividingBy: Double(count))
+            if pos < 0 { pos += Double(count) }
+            let i0 = Int(pos) % count
+            let i1 = (i0 + 1) % count
+            let frac = pos - floor(pos)
+            b[offset + i0] += w * (1 - frac)
+            b[offset + i1] += w * frac
+        }
+        fill(ring: 1, count: 6, offset: 12)
+        fill(ring: 2, count: 12, offset: 0)
+        return b
+    }
+
+    /// Polar-alignment proximity, from phone/ruler sensors or,
+    /// when connected, TPPA total error (units unconfirmed —
+    /// assumed arcminutes until checked against NINA).
+    enum PAState: Equatable { case outside, coarse, final }
+    private var paState: PAState {
+        if tppa.connected, let total = tppa.alignment?.TotalError {
+            if abs(total) <= 1 { return .final }
+            if abs(total) <= 10 { return .coarse }
+            return .outside
+        }
+        guard let h = headingDeg else { return .outside }
+        let az = min(h, 360 - h)
+        let alt = abs(pitchDeg - latitude)
+        if alt < 0.25 && az < 1.5 { return .final }
+        if alt < 2 && az < 5 { return .coarse }
+        return .outside
+    }
+
+    /// Polar center: flashing in coarse (TPPA can begin), solid
+    /// in final tolerance, off outside. Other modes: centerOn.
+    private func polarCenterOn(at date: Date) -> Bool {
+        guard mode == .polar else { return centerOn }
+        switch paState {
+        case .final: return true
+        case .coarse:
+            return Int(date.timeIntervalSince1970 * 2) % 2 == 0
+        case .outside: return false
+        }
+    }
+
+    /// Declination: ruler's WMM value when connected, else phone's
+    /// magnetic-true difference. Signed, +E / -W per convention
+    /// here as magnetic minus true.
+    private var declinationDeg: Double? {
+        if usingRuler { return viewModel.declination?.declinationDegrees }
+        return sensors.declinationDeg
+    }
+    /// Bearing of magnetic north relative to device top.
+    private var declinationHashRadians: Double? {
+        guard let h = headingDeg, let d = declinationDeg else { return nil }
+        return -(h + d) * .pi / 180
+    }
+
     private var azimuthError: Double {
         guard let h = headingDeg else { return 0 }
         return h > 180 ? h - 360 : h
@@ -135,9 +230,12 @@ struct InstrumentView: View {
             guard let h = headingDeg else {
                 return "heading — (set location / calibrate)"
             }
+            if let d = declinationDeg {
+                return String(format: "heading %.1f° true\nM DEC = %+.0f°", h, d)
+            }
             return String(format: "heading %.1f° true", h)
         case .polar:
-            return String(format: "elev %.2f° (target %.2f°)\naz err %+.1f°",
+            return String(format: "elev %.2f°→%.2f°\naz err %+.1f°",
                           pitchDeg, latitude, azimuthError)
         }
     }
