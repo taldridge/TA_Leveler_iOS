@@ -10,6 +10,9 @@ struct ConnectionCard: View {
 
             Toggle("Simulated board", isOn: $viewModel.useSimulatedBoard)
                 .foregroundStyle(Theme.primaryText)
+                .onChange(of: viewModel.useSimulatedBoard) { _, on in
+                    if on { viewModel.startScanning() }
+                }
             if viewModel.useSimulatedBoard {
                 Text("No hardware needed. Declination is a rough simulation, not WMM.")
                     .font(.caption)
