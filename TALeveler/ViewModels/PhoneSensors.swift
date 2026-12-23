@@ -10,6 +10,7 @@ final class PhoneSensors: NSObject, ObservableObject, CLLocationManagerDelegate 
     @Published var pitchDeg = 0.0
     @Published var rollDeg = 0.0
     @Published var headingDeg = 0.0   // true heading, 0...360
+    @Published var declinationDeg: Double?  // magnetic - true, signed
     @Published var latitude: Double?
     @Published var longitude: Double?
 
@@ -57,7 +58,13 @@ final class PhoneSensors: NSObject, ObservableObject, CLLocationManagerDelegate 
                                      didUpdateHeading newHeading: CLHeading) {
         let heading = newHeading.trueHeading
         guard heading >= 0 else { return }
-        Task { @MainActor in self.headingDeg = heading }
+        var dec = newHeading.magneticHeading - heading
+        if dec > 180 { dec -= 360 }
+        if dec < -180 { dec += 360 }
+        Task { @MainActor in
+            self.headingDeg = heading
+            self.declinationDeg = dec
+        }
     }
 }
 
