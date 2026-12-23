@@ -29,11 +29,18 @@ struct InstrumentView: View {
 
     private var usingRuler: Bool { viewModel.isConnected && viewModel.status != nil }
 
+    @AppStorage("levelZeroPitch") private var zeroPitch = 0.0
+    @AppStorage("levelZeroRoll") private var zeroRoll = 0.0
+
     private var pitchDeg: Double {
-        usingRuler ? (viewModel.status?.pitchDegrees ?? 0) : sensors.pitchDeg
+        // Phone level zero (reversal calibration) applied here;
+        // ruler carries its own calibration on-board.
+        usingRuler ? (viewModel.status?.pitchDegrees ?? 0)
+                   : sensors.pitchDeg - zeroPitch
     }
     private var rollDeg: Double {
-        usingRuler ? (viewModel.status?.rollDegrees ?? 0) : sensors.rollDeg
+        usingRuler ? (viewModel.status?.rollDegrees ?? 0)
+                   : sensors.rollDeg - zeroRoll
     }
     /// True heading 0...360, nil when the ruler has none yet.
     private var headingDeg: Double? {
