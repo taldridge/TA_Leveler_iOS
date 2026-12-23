@@ -69,13 +69,17 @@ struct LEDRingView: View {
                         .animation(.easeOut(duration: 0.2), value: declinationHashRadians)
                 }
                 if let pointerRadians {
+                    // Needle pivots at ring center: capsule in a
+                    // full-size frame, top-aligned, rotated about
+                    // the frame center.
                     Capsule()
                         .fill(red)
-                        .frame(width: side * 0.012, height: side * 0.40)
+                        .frame(width: side * 0.012, height: side * 0.42)
                         .shadow(color: red, radius: 6)
-                        .position(x: c + side * 0.20 * sin(pointerRadians),
-                                  y: c - side * 0.20 * cos(pointerRadians))
+                        .frame(width: side, height: side, alignment: .top)
+                        .padding(.top, side * 0.08)
                         .rotationEffect(.radians(pointerRadians))
+                        .position(x: c, y: c)
                         .animation(.easeOut(duration: 0.2), value: pointerRadians)
                 }
                 led(level: level(18, on: centerOn), size: side * 0.067)
