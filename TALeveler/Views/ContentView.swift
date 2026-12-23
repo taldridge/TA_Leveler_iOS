@@ -22,6 +22,9 @@ struct ContentView: View {
                     PremiumGateView(feature: "Calibration tools") {
                         CalibrationCard()
                     }
+                    PremiumGateView(feature: "DSC / push-to") {
+                        DSCCard()
+                    }
                     PremiumCard()
                     if let error = viewModel.errorMessage {
                         Text(error)
