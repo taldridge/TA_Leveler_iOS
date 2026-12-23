@@ -30,8 +30,11 @@ struct ContentView: View {
             .navigationTitle("TA Leveler")
             .toolbarBackground(Theme.background, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarForegroundStyle(Theme.primaryText, for: .navigationBar)
         }
         .tint(Theme.accent)
+        .foregroundStyle(Theme.primaryText)
+        .preferredColorScheme(.dark)
     }
 }
 
