@@ -11,6 +11,7 @@ final class PhoneSensors: NSObject, ObservableObject, CLLocationManagerDelegate 
     @Published var rollDeg = 0.0
     @Published var headingDeg = 0.0   // true heading, 0...360
     @Published var declinationDeg: Double?  // magnetic - true, signed
+    @Published var headingAccuracyDeg: Double?  // CLHeading accuracy; <0 invalid
     @Published var latitude: Double?
     @Published var longitude: Double?
 
@@ -61,9 +62,11 @@ final class PhoneSensors: NSObject, ObservableObject, CLLocationManagerDelegate 
         var dec = newHeading.magneticHeading - heading
         if dec > 180 { dec -= 360 }
         if dec < -180 { dec += 360 }
+        let acc = newHeading.headingAccuracy
         Task { @MainActor in
             self.headingDeg = heading
             self.declinationDeg = dec
+            self.headingAccuracyDeg = acc
         }
     }
 }
