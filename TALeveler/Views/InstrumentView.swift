@@ -71,7 +71,8 @@ struct InstrumentView: View {
                             centerOn: polarCenterOn(at: ctx.date),
                             brightness: mode == .level ? levelBrightness : nil,
                             pointerRadians: mode == .compass ? headingDeg.map { -$0 * .pi / 180 } : nil,
-                            declinationHashRadians: mode == .compass ? declinationHashRadians : nil)
+                            declinationHashRadians: mode == .compass ? declinationHashRadians : nil,
+                            bubble: mode == .level ? (bubbleXY.x, bubbleXY.y, bubbleRadius) : nil)
                     .frame(maxWidth: 320)
             }
 
@@ -141,80 +142,44 @@ struct InstrumentView: View {
         }
     }
 
-    /// Level bubble on a log tilt scale with cross-fade: radius
-    /// fraction f = log10(1 + tilt/0.05°) / log10(1 + 5°/0.05°),
-    /// so 0.05° is just off center, ~0.5° mid-ring, 5° pegs the
-    /// outer ring. Brightness interpolates between adjacent LEDs
-    /// radially and azimuthally instead of snapping.
+    /// Analog level bubble on a log tilt scale: radius fraction
+    /// f = log10(1 + tilt/0.05°) / log10(1 + 5°/0.05°), so 0.05°
+    /// is just off center, ~0.5° mid-ring, 5° pegs the outer
+    /// ring. Leveling is coarse; fine near level, lazy far out.
+    private var bubbleFraction: Double {
+        min(log10(1 + tiltDeg / 0.05) / log10(1 + 5.0 / 0.05), 1)
+    }
+    private var bubbleXY: (x: Double, y: Double) {
+        (bubbleFraction * sin(tiltAzimuth), bubbleFraction * cos(tiltAzimuth))
+    }
+    /// Bubble radius in ring units (outer = 1): encloses one LED.
+    private let bubbleRadius = 0.30
+
+    /// LED brightness from bubble coverage: full when the bubble
+    /// center is within (radius - LED radius) of the LED center,
+    /// fading to zero at (radius + LED radius) — so an enclosed
+    /// LED lights alone, between LEDs they share by distance.
     private var levelBrightness: [Double] {
+        let (bx, by) = bubbleXY
+        func coverage(ledX: Double, ledY: Double, ledR: Double) -> Double {
+            let d = hypot(bx - ledX, by - ledY)
+            let full = bubbleRadius - ledR
+            let zero = bubbleRadius + ledR
+            if d <= full { return 1 }
+            if d >= zero { return 0 }
+            return (zero - d) / (zero - full)
+        }
         var b = [Double](repeating: 0, count: 19)
-        let f = min(log10(1 + tiltDeg / 0.05) / log10(1 + 5.0 / 0.05), 1)
-        // Radial position in ring units: 0 center, 1 inner, 2 outer.
-        let r = f * 2
-        func ringWeights(_ ringR: Double) -> Double {
-            max(0, 1 - abs(r - ringR))
+        for i in 0..<12 {
+            let a = Double(i) / 12 * 2 * .pi
+            b[i] = coverage(ledX: sin(a), ledY: cos(a), ledR: 0.087)
         }
-        b[18] = ringWeights(0)
-        // Azimuthal cross-fade between the two nearest LEDs.
-        func fill(ring: Int, count: Int, offset: Int) {
-            let w = ringWeights(Double(ring))
-            guard w > 0 else { return }
-            let step = 2 * Double.pi / Double(count)
-            var pos = tiltAzimuth / step
-            pos = pos.truncatingRemainder(dividingBy: Double(count))
-            if pos < 0 { pos += Double(count) }
-            let i0 = Int(pos) % count
-            let i1 = (i0 + 1) % count
-            let frac = pos - floor(pos)
-            b[offset + i0] += w * (1 - frac)
-            b[offset + i1] += w * frac
+        for i in 0..<6 {
+            let a = Double(i) / 6 * 2 * .pi
+            b[12 + i] = coverage(ledX: 0.571 * sin(a), ledY: 0.571 * cos(a), ledR: 0.071)
         }
-        fill(ring: 1, count: 6, offset: 12)
-        fill(ring: 2, count: 12, offset: 0)
+        b[18] = coverage(ledX: 0, ledY: 0, ledR: 0.080)
         return b
-    }
-
-    /// Polar-alignment proximity, from phone/ruler sensors or,
-    /// when connected, TPPA total error (units unconfirmed —
-    /// assumed arcminutes until checked against NINA).
-    enum PAState: Equatable { case outside, coarse, final }
-    private var paState: PAState {
-        if tppa.connected, let total = tppa.alignment?.TotalError {
-            if abs(total) <= 1 { return .final }
-            if abs(total) <= 10 { return .coarse }
-            return .outside
-        }
-        guard let h = headingDeg else { return .outside }
-        let az = min(h, 360 - h)
-        let alt = abs(pitchDeg - latitude)
-        if alt < 0.25 && az < 1.5 { return .final }
-        if alt < 2 && az < 5 { return .coarse }
-        return .outside
-    }
-
-    /// Polar center: flashing in coarse (TPPA can begin), solid
-    /// in final tolerance, off outside. Other modes: centerOn.
-    private func polarCenterOn(at date: Date) -> Bool {
-        guard mode == .polar else { return centerOn }
-        switch paState {
-        case .final: return true
-        case .coarse:
-            return Int(date.timeIntervalSince1970 * 2) % 2 == 0
-        case .outside: return false
-        }
-    }
-
-    /// Declination: ruler's WMM value when connected, else phone's
-    /// magnetic-true difference. Signed, +E / -W per convention
-    /// here as magnetic minus true.
-    private var declinationDeg: Double? {
-        if usingRuler { return viewModel.declination?.declinationDegrees }
-        return sensors.declinationDeg
-    }
-    /// Bearing of magnetic north relative to device top.
-    private var declinationHashRadians: Double? {
-        guard let h = headingDeg, let d = declinationDeg else { return nil }
-        return -(h + d) * .pi / 180
     }
 
     private var azimuthError: Double {
