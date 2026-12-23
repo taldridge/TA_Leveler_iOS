@@ -14,6 +14,7 @@ struct DSCCard: View {
     @State private var syncAlt = 0.0
     @State private var synced = false
     @State private var lastBeepBand = -1
+    @AppStorage("dscHandheld") private var handheld = false
 
     private var usingRuler: Bool { viewModel.isConnected && viewModel.status != nil }
     private var heading: Double? {
@@ -29,6 +30,11 @@ struct DSCCard: View {
 
     /// Current pointing alt/az with sync offsets applied.
     private var pointing: (alt: Double, az: Double)? {
+        if handheld && !usingRuler {
+            var az = (sensors.backAzDeg + syncAz).truncatingRemainder(dividingBy: 360)
+            if az < 0 { az += 360 }
+            return (sensors.backAltDeg + syncAlt, az)
+        }
         guard let h = heading else { return nil }
         var az = (h + syncAz).truncatingRemainder(dividingBy: 360)
         if az < 0 { az += 360 }
@@ -39,6 +45,13 @@ struct DSCCard: View {
         NightCard {
             CardTitle(text: "DSC / push-to (\(usingRuler ? "ruler" : "phone"))")
 
+            if !usingRuler {
+                Toggle("Handheld (back of phone points)", isOn: $handheld)
+                    .foregroundStyle(Theme.primaryText)
+                    .onChange(of: handheld) { _, _ in
+                        syncAz = 0; syncAlt = 0; synced = false
+                    }
+            }
             TimelineView(.periodic(from: .now, by: 0.5)) { ctx in
                 content(now: ctx.date)
             }
@@ -133,7 +146,9 @@ struct DSCCard: View {
                 Button("Clear sync") { syncAz = 0; syncAlt = 0; synced = false }
                     .buttonStyle(.bordered)
             }
-            Text("Align phone/ruler with scope axis. Center a known object, pick it, Sync — removes heading bias. Finder accuracy, not encoder class.")
+            Text(handheld && !usingRuler
+                 ? "Hold phone up, back facing the sky/object. Center a known object, pick it, Sync."
+                 : "Align phone/ruler with scope axis, top edge toward objective. Center a known object, pick it, Sync — removes heading bias. Finder accuracy, not encoder class.")
                 .font(.caption)
                 .foregroundStyle(Theme.secondaryText)
         } else {
@@ -161,7 +176,15 @@ struct DSCCard: View {
 
     /// One-star sync: offsets so current pointing = target alt/az.
     private func sync(now: Date) {
-        guard let target, let h = heading else { return }
+        guard let target else { return }
+        let h: Double
+        let rawPitch: Double
+        if handheld && !usingRuler {
+            h = sensors.backAzDeg; rawPitch = sensors.backAltDeg
+        } else {
+            guard let hh = heading else { return }
+            h = hh; rawPitch = pitch
+        }
         let lst = DSCMath.lstDeg(now: now, longitude: lon)
         let t = DSCMath.altAz(ra: target.raDeg, dec: target.decDeg,
                               lat: lat, lstDeg: lst)
@@ -169,7 +192,7 @@ struct DSCCard: View {
         if dAz > 180 { dAz -= 360 }
         if dAz < -180 { dAz += 360 }
         syncAz = dAz
-        syncAlt = t.alt - pitch
+        syncAlt = t.alt - rawPitch
         synced = true
         BeepPlayer.shared.successTone()
     }
