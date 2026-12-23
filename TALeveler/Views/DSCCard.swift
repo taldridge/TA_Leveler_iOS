@@ -81,9 +81,9 @@ struct DSCCard: View {
         }
     }
 
-    @ViewBuilder
     private func content(now: Date) -> some View {
         let lst = DSCMath.lstDeg(now: now, longitude: lon)
+        return Group {
         if let p = pointing {
             let rd = DSCMath.raDec(alt: p.alt, az: p.az, lat: lat, lstDeg: lst)
             Text(String(format: "Alt %+.1f°  Az %.1f°", p.alt, p.az))
@@ -155,6 +155,7 @@ struct DSCCard: View {
             Text("Heading unavailable — set location / calibrate.")
                 .font(.callout)
                 .foregroundStyle(Theme.secondaryText)
+        }
         }
     }
 
