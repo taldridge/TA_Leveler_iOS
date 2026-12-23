@@ -100,32 +100,7 @@ struct DSCCard: View {
             }
 
             if let target {
-                let t = DSCMath.altAz(ra: target.raDeg, dec: target.decDeg,
-                                      lat: lat, lstDeg: lst)
-                var dAz = (t.az - p.az).truncatingRemainder(dividingBy: 360)
-                if dAz > 180 { dAz -= 360 }
-                if dAz < -180 { dAz += 360 }
-                let dAlt = t.alt - p.alt
-                let sep = DSCMath.separation(ra1: rd.ra, dec1: rd.dec,
-                                             ra2: target.raDeg, dec2: target.decDeg)
-                Text(target.name)
-                    .font(.headline)
-                    .foregroundStyle(Theme.primaryText)
-                Text(String(format: "Move %@ %.1f°   %@ %.1f°   (%.1f° to go)",
-                            dAz >= 0 ? "→ E" : "← W", abs(dAz),
-                            dAlt >= 0 ? "↑ up" : "↓ down", abs(dAlt), sep))
-                    .font(.title3.monospacedDigit())
-                    .foregroundStyle(sep < 1 ? Theme.accentRed : Theme.primaryText)
-                    .onChange(of: beepBand(sep)) { _, band in
-                        guard band != lastBeepBand else { return }
-                        lastBeepBand = band
-                        if band == 0 { BeepPlayer.shared.successTone() }
-                        else if band > 0 { BeepPlayer.shared.beep() }
-                    }
-                if t.alt < 0 {
-                    Text("Target below horizon.")
-                        .font(.caption).foregroundStyle(Theme.secondaryText)
-                }
+                targetView(target: target, pointing: p, ra: rd.ra, dec: rd.dec, lst: lst)
             }
 
             HStack(spacing: 12) {
@@ -157,6 +132,40 @@ struct DSCCard: View {
                 .foregroundStyle(Theme.secondaryText)
         }
         }
+    }
+
+    @ViewBuilder
+    private func targetView(target: CatalogObject, pointing p: (alt: Double, az: Double),
+                            ra: Double, dec: Double, lst: Double) -> some View {
+            if let target {
+                let t = DSCMath.altAz(ra: target.raDeg, dec: target.decDeg,
+                                      lat: lat, lstDeg: lst)
+                var dAz = (t.az - p.az).truncatingRemainder(dividingBy: 360)
+                if dAz > 180 { dAz -= 360 }
+                if dAz < -180 { dAz += 360 }
+                let dAlt = t.alt - p.alt
+                let sep = DSCMath.separation(ra1: rd.ra, dec1: rd.dec,
+                                             ra2: target.raDeg, dec2: target.decDeg)
+                Text(target.name)
+                    .font(.headline)
+                    .foregroundStyle(Theme.primaryText)
+                Text(String(format: "Move %@ %.1f°   %@ %.1f°   (%.1f° to go)",
+                            dAz >= 0 ? "→ E" : "← W", abs(dAz),
+                            dAlt >= 0 ? "↑ up" : "↓ down", abs(dAlt), sep))
+                    .font(.title3.monospacedDigit())
+                    .foregroundStyle(sep < 1 ? Theme.accentRed : Theme.primaryText)
+                    .onChange(of: beepBand(sep)) { _, band in
+                        guard band != lastBeepBand else { return }
+                        lastBeepBand = band
+                        if band == 0 { BeepPlayer.shared.successTone() }
+                        else if band > 0 { BeepPlayer.shared.beep() }
+                    }
+                if t.alt < 0 {
+                    Text("Target below horizon.")
+                        .font(.caption).foregroundStyle(Theme.secondaryText)
+                }
+            }
+
     }
 
     private func beepBand(_ sep: Double) -> Int {
