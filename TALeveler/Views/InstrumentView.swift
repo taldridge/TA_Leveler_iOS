@@ -190,6 +190,56 @@ struct InstrumentView: View {
         return acc < 0 || acc > 15
     }
 
+    /// Polar-alignment proximity, from phone/ruler sensors or,
+    /// when connected, TPPA total error (units unconfirmed —
+    /// assumed arcminutes until checked against NINA).
+    enum PAState: Equatable { case outside, coarse, final }
+    private var paState: PAState {
+        if tppa.connected, let total = tppa.alignment?.TotalError {
+            if abs(total) <= 1 { return .final }
+            if abs(total) <= 10 { return .coarse }
+            return .outside
+        }
+        guard let h = headingDeg else { return .outside }
+        let az = min(h, 360 - h)
+        let alt = abs(pitchDeg - latitude)
+        if alt < 0.25 && az < 1.5 { return .final }
+        if alt < 2 && az < 5 { return .coarse }
+        return .outside
+    }
+
+    /// Polar center: flashing in coarse (TPPA can begin), solid
+    /// in final tolerance, off outside. Other modes: centerOn.
+    private func polarCenterOn(at date: Date) -> Bool {
+        guard mode == .polar else { return centerOn }
+        switch paState {
+        case .final: return true
+        case .coarse:
+            return Int(date.timeIntervalSince1970 * 2) % 2 == 0
+        case .outside: return false
+        }
+    }
+
+    /// Magnetic interference: phone heading accuracy degraded
+    /// (steel nearby / uncalibrated). Ruler flag comes from
+    /// firmware later (raw field vs WMM magnitude).
+    private var magneticInterference: Bool {
+        guard !usingRuler, let acc = sensors.headingAccuracyDeg else { return false }
+        return acc < 0 || acc > 15
+    }
+
+    /// Declination: ruler's WMM value when connected, else phone's
+    /// magnetic-true difference. Signed, +E / -W.
+    private var declinationDeg: Double? {
+        if usingRuler { return viewModel.declination?.declinationDegrees }
+        return sensors.declinationDeg
+    }
+    /// Bearing of magnetic north relative to device top.
+    private var declinationHashRadians: Double? {
+        guard let h = headingDeg, let d = declinationDeg else { return nil }
+        return -(h + d) * .pi / 180
+    }
+
     private var azimuthError: Double {
         guard let h = headingDeg else { return 0 }
         return h > 180 ? h - 360 : h
