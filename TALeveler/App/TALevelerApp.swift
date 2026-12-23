@@ -1,7 +1,18 @@
 import SwiftUI
+import UIKit
 
 @main
 struct TALevelerApp: App {
+    init() {
+        // Red nav-bar title (toolbarForegroundStyle is macOS-only).
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = .black
+        appearance.titleTextAttributes = [.foregroundColor: UIColor(red: 0.95, green: 0.28, blue: 0.18, alpha: 1)]
+        appearance.largeTitleTextAttributes = [.foregroundColor: UIColor(red: 0.95, green: 0.28, blue: 0.18, alpha: 1)]
+        UINavigationBar.appearance().standardAppearance = appearance
+        UINavigationBar.appearance().scrollEdgeAppearance = appearance
+    }
     @StateObject private var viewModel = LevelerViewModel()
     @StateObject private var premium = PremiumGate()
     @StateObject private var tppa = TPPAClient()
