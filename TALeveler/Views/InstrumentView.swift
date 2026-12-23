@@ -182,6 +182,14 @@ struct InstrumentView: View {
         return b
     }
 
+    /// Magnetic interference: phone heading accuracy degraded
+    /// (steel nearby / uncalibrated). Ruler flag comes from
+    /// firmware later (raw field vs WMM magnitude).
+    private var magneticInterference: Bool {
+        guard !usingRuler, let acc = sensors.headingAccuracyDeg else { return false }
+        return acc < 0 || acc > 15
+    }
+
     private var azimuthError: Double {
         guard let h = headingDeg else { return 0 }
         return h > 180 ? h - 360 : h
@@ -194,6 +202,10 @@ struct InstrumentView: View {
         case .compass:
             guard let h = headingDeg else {
                 return "heading — (set location / calibrate)"
+            }
+            if magneticInterference {
+                return String(format: "heading %.1f° true ±%.0f°\n⚠ magnetic interference — move from steel / recalibrate",
+                              h, max(sensors.headingAccuracyDeg ?? 0, 0))
             }
             if let d = declinationDeg {
                 return String(format: "heading %.1f° true\nM DEC = %+.0f°", h, d)
