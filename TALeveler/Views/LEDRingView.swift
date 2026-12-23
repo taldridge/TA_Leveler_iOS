@@ -7,6 +7,16 @@ struct LEDRingView: View {
     var outerOn: Set<Int> = []
     var innerOn: Set<Int> = []
     var centerOn = false
+    /// Per-LED brightness 0...1 (index 0-11 outer, 12-17 inner,
+    /// 18 center). When set, overrides the on/off sets — used for
+    /// the level bubble's log-scale fade.
+    var brightness: [Double]? = nil
+    /// Analog pointer bearing in radians (0 = top/N, clockwise),
+    /// drawn as a smooth red needle between the dots. Compass mode.
+    var pointerRadians: Double? = nil
+    /// Magnetic-north hash bearing in radians (0 = top/N rel. to
+    /// device), drawn as a short radial tick outside the outer ring.
+    var declinationHashRadians: Double? = nil
     var showNorthMarker = true
 
     private let red = Color(red: 0.55, green: 0.02, blue: 0.02)
@@ -24,16 +34,35 @@ struct LEDRingView: View {
                         .position(x: c, y: side * 0.035)
                 }
                 ForEach(0..<12, id: \.self) { i in
-                    led(on: outerOn.contains(i), size: side * 0.073)
+                    led(level: level(i, on: outerOn.contains(i)), size: side * 0.073)
                         .position(x: c + side * 0.42 * sin(angle(i, 12)),
                                   y: c - side * 0.42 * cos(angle(i, 12)))
                 }
                 ForEach(0..<6, id: \.self) { i in
-                    led(on: innerOn.contains(i), size: side * 0.06)
+                    led(level: level(12 + i, on: innerOn.contains(i)), size: side * 0.06)
                         .position(x: c + side * 0.24 * sin(angle(i, 6)),
                                   y: c - side * 0.24 * cos(angle(i, 6)))
                 }
-                led(on: centerOn, size: side * 0.067)
+                if let declinationHashRadians {
+                    Capsule()
+                        .fill(red)
+                        .frame(width: side * 0.014, height: side * 0.055)
+                        .position(x: c + side * 0.485 * sin(declinationHashRadians),
+                                  y: c - side * 0.485 * cos(declinationHashRadians))
+                        .rotationEffect(.radians(declinationHashRadians))
+                        .animation(.easeOut(duration: 0.2), value: declinationHashRadians)
+                }
+                if let pointerRadians {
+                    Capsule()
+                        .fill(red)
+                        .frame(width: side * 0.012, height: side * 0.40)
+                        .shadow(color: red, radius: 6)
+                        .position(x: c + side * 0.20 * sin(pointerRadians),
+                                  y: c - side * 0.20 * cos(pointerRadians))
+                        .rotationEffect(.radians(pointerRadians))
+                        .animation(.easeOut(duration: 0.2), value: pointerRadians)
+                }
+                led(level: level(18, on: centerOn), size: side * 0.067)
                     .position(x: c, y: c)
             }
             .frame(width: side, height: side)
@@ -42,11 +71,21 @@ struct LEDRingView: View {
         .aspectRatio(1, contentMode: .fit)
     }
 
-    private func led(on: Bool, size: CGFloat) -> some View {
+    private func level(_ idx: Int, on: Bool) -> Double {
+        if let brightness, idx < brightness.count {
+            return min(max(brightness[idx], 0), 1)
+        }
+        return on ? 1 : 0
+    }
+
+    private func led(level: Double, size: CGFloat) -> some View {
         Circle()
-            .fill(on ? red : redDim)
+            .fill(Color(red: 0.16 + 0.39 * level,
+                        green: 0.01 + 0.01 * level,
+                        blue: 0.01 + 0.01 * level))
             .frame(width: size, height: size)
-            .shadow(color: on ? red : .clear, radius: on ? 8 : 0)
+            .shadow(color: red.opacity(level), radius: 8 * level)
+            .animation(.easeOut(duration: 0.15), value: level)
     }
 
     private func angle(_ i: Int, _ n: Int) -> Double {
