@@ -12,6 +12,7 @@ struct TALevelerApp: App {
         appearance.largeTitleTextAttributes = [.foregroundColor: UIColor(red: 0.95, green: 0.28, blue: 0.18, alpha: 1)]
         UINavigationBar.appearance().standardAppearance = appearance
         UINavigationBar.appearance().scrollEdgeAppearance = appearance
+        UINavigationBar.appearance().compactAppearance = appearance
     }
     @StateObject private var viewModel = LevelerViewModel()
     @StateObject private var premium = PremiumGate()
