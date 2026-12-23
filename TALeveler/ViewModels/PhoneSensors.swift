@@ -12,6 +12,8 @@ final class PhoneSensors: NSObject, ObservableObject, CLLocationManagerDelegate 
     @Published var headingDeg = 0.0   // true heading, 0...360
     @Published var declinationDeg: Double?  // magnetic - true, signed
     @Published var headingAccuracyDeg: Double?  // CLHeading accuracy; <0 invalid
+    @Published var backAltDeg = 0.0   // back-normal altitude
+    @Published var backAzDeg = 0.0    // back-normal azimuth (true)
     @Published var latitude: Double?
     @Published var longitude: Double?
 
@@ -32,6 +34,18 @@ final class PhoneSensors: NSObject, ObservableObject, CLLocationManagerDelegate 
                 guard let self, let a = data?.attitude else { return }
                 self.pitchDeg = a.pitch * 180 / .pi
                 self.rollDeg = a.roll * 180 / .pi
+                // Back-normal pointing: rotate device -Z (out the
+                // back) into world frame via attitude quaternion.
+                // Reference frame xMagneticNorthZVertical:
+                // x=north, y=west... use rotation matrix columns.
+                let m = a.rotationMatrix
+                // device -Z in world = -(third column)
+                let wx = -m.m13, wy = -m.m23, wz = -m.m33
+                self.backAltDeg = asin(max(-1, min(1, wz))) * 180 / .pi
+                // x=north, y=east in this frame after sign check:
+                var az = atan2(wy, wx) * 180 / .pi
+                if az < 0 { az += 360 }
+                self.backAzDeg = az
             }
         } else {
             simTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
