@@ -42,8 +42,13 @@ final class PhoneSensors: NSObject, ObservableObject, CLLocationManagerDelegate 
                 // device -Z in world = -(third column)
                 let wx = -m.m13, wy = -m.m23, wz = -m.m33
                 self.backAltDeg = asin(max(-1, min(1, wz))) * 180 / .pi
-                // x=north, y=east in this frame after sign check:
-                var az = atan2(wy, wx) * 180 / .pi
+                // Frame xMagneticNorthZVertical: X=north, Z=up,
+                // so Y=west (right-hand rule) -> atan2(-wy, wx).
+                // Azimuth is magnetic; convert to true with
+                // declination (magnetic - true, so subtract).
+                var az = atan2(-wy, wx) * 180 / .pi
+                az -= (self.declinationDeg ?? 0)
+                az = az.truncatingRemainder(dividingBy: 360)
                 if az < 0 { az += 360 }
                 self.backAzDeg = az
             }
