@@ -16,6 +16,12 @@ struct ContentView: View {
                     PremiumGateView(feature: "NINA link (TPPA)") {
                         NINACard()
                     }
+                    PremiumGateView(feature: "Vibration / resonance") {
+                        VibrationCard()
+                    }
+                    PremiumGateView(feature: "Calibration tools") {
+                        CalibrationCard()
+                    }
                     PremiumCard()
                     if let error = viewModel.errorMessage {
                         Text(error)
