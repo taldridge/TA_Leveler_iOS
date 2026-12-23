@@ -83,7 +83,7 @@ struct DSCCard: View {
 
     private func content(now: Date) -> some View {
         let lst = DSCMath.lstDeg(now: now, longitude: lon)
-        return Group {
+        return VStack(alignment: .leading, spacing: 12) {
         if let p = pointing {
             let rd = DSCMath.raDec(alt: p.alt, az: p.az, lat: lat, lstDeg: lst)
             Text(String(format: "Alt %+.1f°  Az %.1f°", p.alt, p.az))
