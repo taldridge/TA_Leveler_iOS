@@ -14,6 +14,9 @@ struct InstrumentView: View {
     @State private var lastPAState: PAState = .outside
     @StateObject private var sensors = PhoneSensors()
     @State private var mode: Mode = .level
+    /// Unwrapped (continuous) needle angle, degrees; tracks
+    /// heading without 0/360 wrap so motion never flips.
+    @State private var needleDeg: Double? = nil
 
     enum Mode: String, CaseIterable {
         case level = "Level", compass = "Compass", polar = "Polar"
@@ -70,7 +73,7 @@ struct InstrumentView: View {
                 LEDRingView(outerOn: outerOn, innerOn: innerOn,
                             centerOn: polarCenterOn(at: ctx.date),
                             brightness: mode == .level ? levelBrightness : nil,
-                            pointerRadians: mode == .compass ? headingDeg.map { -$0 * .pi / 180 } : nil,
+                            pointerRadians: mode == .compass ? needleDeg.map { $0 * .pi / 180 } : nil,
                             declinationHashRadians: mode == .compass ? declinationHashRadians : nil,
                             bubble: mode == .level ? (bubbleXY.x, bubbleXY.y, bubbleRadius) : nil)
                     .frame(maxWidth: 320)
@@ -96,6 +99,18 @@ struct InstrumentView: View {
         }
         .padding()
         .background(Color.black)
+        .onChange(of: headingDeg) { _, new in
+            guard let h = new else { return }
+            let target = -h
+            if let cur = needleDeg {
+                var delta = (target - cur).truncatingRemainder(dividingBy: 360)
+                if delta > 180 { delta -= 360 }
+                if delta < -180 { delta += 360 }
+                needleDeg = cur + delta
+            } else {
+                needleDeg = target
+            }
+        }
         .onChange(of: paState) { _, new in
             guard mode == .polar, new != lastPAState else { return }
             lastPAState = new
@@ -226,10 +241,11 @@ struct InstrumentView: View {
         if usingRuler { return viewModel.declination?.declinationDegrees }
         return sensors.declinationDeg
     }
-    /// Bearing of magnetic north relative to device top.
+    /// Bearing of magnetic north relative to device top: needle
+    /// angle minus declination (constant offset, tracks needle).
     private var declinationHashRadians: Double? {
-        guard let h = headingDeg, let d = declinationDeg else { return nil }
-        return -(h + d) * .pi / 180
+        guard let n = needleDeg, let d = declinationDeg else { return nil }
+        return (n - d) * .pi / 180
     }
 
     private var azimuthError: Double {
