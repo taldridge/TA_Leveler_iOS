@@ -1,4 +1,5 @@
 import SwiftUI
+// ci-retrigger Dec 23: runner starvation, no code change
 
 /// DSC + push-to (premium). Source auto-senses ruler vs phone,
 /// same as the instrument screen. Mount the phone/ruler aligned
