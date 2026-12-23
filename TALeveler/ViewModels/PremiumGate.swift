@@ -20,7 +20,12 @@ final class PremiumGate: ObservableObject {
     @Published private(set) var licenseProduct: Product?
     @Published var purchaseError: String?
 
-    var isPremium: Bool { unlockedByRuler || unlockedByLicense }
+    var isPremium: Bool { unlockedByRuler || unlockedByLicense || Self.isTestFlight }
+    /// TestFlight builds unlock premium for testing; App Store
+    /// builds do not (sandbox receipt only in TestFlight).
+    static var isTestFlight: Bool {
+        Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+    }
 
     init() {
         unlockedByRuler = UserDefaults.standard.bool(forKey: "premium.rulerSerial")
