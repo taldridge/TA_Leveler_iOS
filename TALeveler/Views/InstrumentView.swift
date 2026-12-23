@@ -110,7 +110,7 @@ struct InstrumentView: View {
     // MARK: LED logic
 
     private var tiltDeg: Double { hypot(pitchDeg, rollDeg) }
-    private var tiltAzimuth: Double { atan2(rollDeg, pitchDeg) }
+    private var tiltAzimuth: Double { atan2(-rollDeg, pitchDeg) }  // E-W sign per bench test Dec 22
 
     private var outerOn: Set<Int> {
         switch mode {
@@ -153,7 +153,7 @@ struct InstrumentView: View {
         (bubbleFraction * sin(tiltAzimuth), bubbleFraction * cos(tiltAzimuth))
     }
     /// Bubble radius in ring units (outer = 1): encloses one LED.
-    private let bubbleRadius = 0.30
+    private let bubbleRadius = 0.16
 
     /// LED brightness from bubble coverage: full when the bubble
     /// center is within (radius - LED radius) of the LED center,
