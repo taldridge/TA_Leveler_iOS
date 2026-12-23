@@ -24,7 +24,7 @@ on:
 
 jobs:
   build-test:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Build and test
@@ -34,7 +34,7 @@ jobs:
   testflight:
     if: github.event_name == 'workflow_dispatch' && inputs.upload_testflight
     needs: build-test
-    runs-on: macos-15-intel
+    runs-on: macos-15
     env:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
