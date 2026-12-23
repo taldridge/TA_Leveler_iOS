@@ -12,7 +12,9 @@ struct PremiumCard: View {
             if premium.isPremium {
                 Text(premium.unlockedByRuler
                      ? "Unlocked by your ruler."
-                     : "Perpetual license active.")
+                     : premium.unlockedByLicense
+                     ? "Perpetual license active."
+                     : "Unlocked for TestFlight testing.")
                     .foregroundStyle(Theme.primaryText)
             } else {
                 Text("TPPA link, vibration/resonance, calibration tools, logging. Included with a purchased ruler, or one-time license for DIY builds.")
