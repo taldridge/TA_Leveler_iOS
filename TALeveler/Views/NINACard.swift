@@ -8,6 +8,7 @@ struct NINACard: View {
     @AppStorage("ninaHost") private var host = ""
     @AppStorage("ninaPort") private var port = "1888"
     @EnvironmentObject private var tppa: TPPAClient
+    @FocusState private var fieldFocused: Bool
 
     var body: some View {
         NightCard {
@@ -15,10 +16,12 @@ struct NINACard: View {
 
             HStack {
                 TextField("Imaging PC host / IP", text: $host)
+                    .focused($fieldFocused)
                     .nightField()
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
                 TextField("Port", text: $port)
+                    .focused($fieldFocused)
                     .nightField()
                     .frame(width: 76)
                     .keyboardType(.numberPad)
@@ -26,6 +29,7 @@ struct NINACard: View {
 
             HStack(spacing: 12) {
                 Button(tppa.connected ? "Disconnect" : "Connect") {
+                    fieldFocused = false
                     if tppa.connected {
                         tppa.disconnect()
                     } else {
@@ -65,6 +69,12 @@ struct NINACard: View {
             Text("Requires NINA's Advanced API plugin and TPPA ≥ 2.2.4.1 on the imaging PC, same network.")
                 .font(.caption)
                 .foregroundStyle(Theme.secondaryText)
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") { fieldFocused = false }
+            }
         }
     }
 
