@@ -7,7 +7,7 @@ import SwiftUI
 struct NINACard: View {
     @AppStorage("ninaHost") private var host = ""
     @AppStorage("ninaPort") private var port = "1888"
-    @StateObject private var tppa = TPPAClient()
+    @EnvironmentObject private var tppa: TPPAClient
 
     var body: some View {
         NightCard {
@@ -15,11 +15,11 @@ struct NINACard: View {
 
             HStack {
                 TextField("Imaging PC host / IP", text: $host)
-                    .textFieldStyle(.roundedBorder)
+                    .nightField()
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
                 TextField("Port", text: $port)
-                    .textFieldStyle(.roundedBorder)
+                    .nightField()
                     .frame(width: 76)
                     .keyboardType(.numberPad)
             }
