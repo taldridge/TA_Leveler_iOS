@@ -125,3 +125,25 @@ struct CalibrationCard: View {
         }
     }
 }
+
+/// Phone-as-sensor, ruler-as-display (premium).
+struct PhoneSensorCard: View {
+    @StateObject private var advertiser = PhoneSensorAdvertiser()
+
+    var body: some View {
+        NightCard {
+            CardTitle(text: "Phone sensor → ruler display")
+            Text(advertiser.stateText)
+                .font(.callout)
+                .foregroundStyle(Theme.primaryText)
+            Button(advertiser.advertising ? "Stop advertising" : "Start advertising") {
+                advertiser.advertising ? advertiser.stop() : advertiser.start()
+            }
+            .buttonStyle(.borderedProminent)
+            Text("Clamp phone at the saddle, keep app open (iOS foreground only), pair ruler with SW1 hold. Ruler LEDs mirror phone attitude.")
+                .font(.caption)
+                .foregroundStyle(Theme.secondaryText)
+        }
+        .onDisappear { advertiser.stop() }
+    }
+}
