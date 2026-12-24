@@ -70,7 +70,7 @@ struct ConnectionCard: View {
                 } label: {
                     Label("Scan for boards", systemImage: "antenna.radiowaves.left.and.right")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.bordered)
             }
 
             if let warning = viewModel.protocolWarning {
