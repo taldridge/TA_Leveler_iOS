@@ -105,7 +105,7 @@ struct InstrumentView: View {
             }
         }
         .padding()
-        .background(Color.black)
+        .background(Theme.background)
         .onChange(of: headingDeg) { _, new in
             guard let h = new else { return }
             let target = -h
