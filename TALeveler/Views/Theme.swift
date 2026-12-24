@@ -8,10 +8,10 @@ import SwiftUI
 enum Theme {
     /// Day/night switch (Tomm Dec 24): night = red-only, day =
     /// high-contrast light. Stored; default night.
-    static var night: Bool {
-        get { UserDefaults.standard.object(forKey: "nightMode") as? Bool ?? true }
-        set { UserDefaults.standard.set(newValue, forKey: "nightMode") }
-    }
+    /// Set synchronously by ContentView from @AppStorage before
+    /// children render; UserDefaults alone does not invalidate views.
+    static var currentNight = true
+    static var night: Bool { currentNight }
     static var background: Color { night ? .black : Color(white: 0.96) }
     static var card: Color { night ? Color(red: 0.07, green: 0.01, blue: 0.01) : .white }
     static var accent: Color { night ? Color(red: 0.85, green: 0.12, blue: 0.06) : Color(red: 0.75, green: 0.08, blue: 0.04) }
