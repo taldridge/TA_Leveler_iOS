@@ -10,7 +10,7 @@ final class PhoneSensors: NSObject, ObservableObject, CLLocationManagerDelegate 
     @Published var pitchDeg = 0.0
     @Published var rollDeg = 0.0
     @Published var headingDeg = 0.0   // true heading, 0...360
-    @Published var declinationDeg: Double?  // magnetic - true, signed
+    @Published var declinationDeg: Double?  // true - magnetic, +E signed
     @Published var headingAccuracyDeg: Double?  // CLHeading accuracy; <0 invalid
     @Published var backAltDeg = 0.0   // back-normal altitude
     @Published var backAzDeg = 0.0    // back-normal azimuth (true)
@@ -78,7 +78,7 @@ final class PhoneSensors: NSObject, ObservableObject, CLLocationManagerDelegate 
                                      didUpdateHeading newHeading: CLHeading) {
         let heading = newHeading.trueHeading
         guard heading >= 0 else { return }
-        var dec = newHeading.magneticHeading - heading
+        var dec = heading - newHeading.magneticHeading // +E declination
         if dec > 180 { dec -= 360 }
         if dec < -180 { dec += 360 }
         let acc = newHeading.headingAccuracy
