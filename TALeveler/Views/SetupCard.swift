@@ -15,7 +15,7 @@ struct SetupCard: View {
             } label: {
                 Label("Set location & time from phone", systemImage: "location.fill")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.bordered)
             .disabled(!viewModel.setupWritesAllowed || viewModel.isBusy)
 
             storedValues
