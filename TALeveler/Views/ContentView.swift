@@ -2,14 +2,14 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var viewModel: LevelerViewModel
-    @State private var nightMode = Theme.night
+    @AppStorage("nightMode") private var nightMode = true
 
     var body: some View {
+        let _ = { Theme.currentNight = nightMode }()
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
                     Toggle("Night mode (red)", isOn: $nightMode)
-                        .onChange(of: nightMode) { _, v in Theme.night = v }
                     InstrumentView()
                     ConnectionCard()
                     if viewModel.isConnected {
