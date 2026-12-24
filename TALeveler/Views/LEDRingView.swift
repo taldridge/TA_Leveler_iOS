@@ -24,8 +24,8 @@ struct LEDRingView: View {
     var bubble: (x: Double, y: Double, radius: Double)? = nil
     var showNorthMarker = true
 
-    private let red = Color(red: 0.55, green: 0.02, blue: 0.02)
-    private let redDim = Color(red: 0.16, green: 0.01, blue: 0.01)
+    private var red: Color { Theme.night ? Color(red: 0.55, green: 0.02, blue: 0.02) : Color(red: 0.80, green: 0.05, blue: 0.02) }
+    private var redDim: Color { Theme.night ? Color(red: 0.16, green: 0.01, blue: 0.01) : Color(white: 0.82) }
 
     var body: some View {
         GeometryReader { geo in
@@ -66,7 +66,7 @@ struct LEDRingView: View {
                         .position(x: c + side * 0.485 * sin(declinationHashRadians),
                                   y: c - side * 0.485 * cos(declinationHashRadians))
                         .rotationEffect(.radians(declinationHashRadians))
-                        .animation(.easeOut(duration: 0.2), value: declinationHashRadians)
+
                 }
                 if let pointerRadians {
                     // Needle pivots at ring center: capsule in a
@@ -80,7 +80,7 @@ struct LEDRingView: View {
                         .padding(.top, side * 0.08)
                         .rotationEffect(.radians(pointerRadians))
                         .position(x: c, y: c)
-                        .animation(.easeOut(duration: 0.2), value: pointerRadians)
+
                 }
                 led(level: level(18, on: centerOn), size: side * 0.067)
                     .position(x: c, y: c)
