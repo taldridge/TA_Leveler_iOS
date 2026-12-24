@@ -108,7 +108,7 @@ struct DSCCard: View {
                 Button(target == nil ? "Pick target" : "Change target") {
                     showPicker = true
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.bordered)
                 if target != nil {
                     Button("Sync on target") {
                         sync(now: now)
