@@ -2,11 +2,14 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var viewModel: LevelerViewModel
+    @State private var nightMode = Theme.night
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
+                    Toggle("Night mode (red)", isOn: $nightMode)
+                        .onChange(of: nightMode) { _, v in Theme.night = v }
                     InstrumentView()
                     ConnectionCard()
                     if viewModel.isConnected {
@@ -43,11 +46,12 @@ struct ContentView: View {
             .navigationTitle("TA Leveler")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Theme.background, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarColorScheme(nightMode ? .dark : .light, for: .navigationBar)
         }
         .tint(Theme.accent)
         .foregroundStyle(Theme.primaryText)
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(nightMode ? .dark : .light)
+        .id(nightMode)
     }
 }
 
