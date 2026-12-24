@@ -28,7 +28,7 @@ struct VibrationCard: View {
             Button(analyzer.running ? "Stop" : "Start measuring") {
                 analyzer.running ? analyzer.stop() : analyzer.start()
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.bordered)
 
             Text("Phone must be rigidly coupled to the mount, not hand-held. Mount-scale motion only; ruler covers high-frequency vibration.")
                 .font(.caption)
@@ -98,7 +98,7 @@ struct CalibrationCard: View {
                     firstPitch = nil
                     firstRoll = nil
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.bordered)
                 Button("Cancel") { firstPitch = nil; firstRoll = nil }
                     .buttonStyle(.bordered)
             }
@@ -139,7 +139,7 @@ struct PhoneSensorCard: View {
             Button(advertiser.advertising ? "Stop advertising" : "Start advertising") {
                 advertiser.advertising ? advertiser.stop() : advertiser.start()
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.bordered)
             Text("Clamp phone at the saddle, keep app open (iOS foreground only), pair ruler with SW1 hold. Ruler LEDs mirror phone attitude.")
                 .font(.caption)
                 .foregroundStyle(Theme.secondaryText)
