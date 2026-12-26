@@ -14,6 +14,7 @@ struct ContentView: View {
                         .foregroundStyle(Theme.primaryText)
                         .frame(maxWidth: .infinity, alignment: .center)
                     Toggle("Night mode (red)", isOn: $nightMode)
+                        .toggleStyle(NightToggleStyle())
                     InstrumentView()
                     ConnectionCard()
                     if viewModel.isConnected {
