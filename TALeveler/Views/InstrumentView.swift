@@ -251,8 +251,8 @@ struct InstrumentView: View {
     /// Bearing of magnetic north relative to device top: needle
     /// angle plus declination (constant offset, tracks needle).
     private var declinationHashRadians: Double? {
-        guard let n = needleDeg, let d = declinationDeg else { return nil }
-        return (n + d) * .pi / 180
+        guard let h = headingDeg, let d = declinationDeg else { return nil }
+        return (-h + d) * .pi / 180
     }
 
     private var azimuthError: Double {
