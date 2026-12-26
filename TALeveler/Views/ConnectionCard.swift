@@ -9,6 +9,7 @@ struct ConnectionCard: View {
             CardTitle(text: "Board")
 
             Toggle("Simulated board", isOn: $viewModel.useSimulatedBoard)
+                .toggleStyle(NightToggleStyle())
                 .foregroundStyle(Theme.primaryText)
                 .onChange(of: viewModel.useSimulatedBoard) { _, on in
                     if on { viewModel.startScanning() }
