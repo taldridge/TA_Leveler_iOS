@@ -48,6 +48,7 @@ struct DSCCard: View {
 
             if !usingRuler {
                 Toggle("Handheld (back of phone points)", isOn: $handheld)
+                    .toggleStyle(NightToggleStyle())
                     .foregroundStyle(Theme.primaryText)
                     .onChange(of: handheld) { _, _ in
                         syncAz = 0; syncAlt = 0; synced = false
