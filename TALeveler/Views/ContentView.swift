@@ -9,6 +9,10 @@ struct ContentView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
+                    Text("TA Leveler")
+                        .font(.title2.bold())
+                        .foregroundStyle(Theme.primaryText)
+                        .frame(maxWidth: .infinity, alignment: .center)
                     Toggle("Night mode (red)", isOn: $nightMode)
                     InstrumentView()
                     ConnectionCard()
@@ -43,7 +47,8 @@ struct ContentView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Theme.background.ignoresSafeArea())
-            .navigationTitle("TA Leveler")
+            .navigationTitle("")
+            .navigationBarHidden(true)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Theme.background, for: .navigationBar)
             .toolbarColorScheme(nightMode ? .dark : .light, for: .navigationBar)
