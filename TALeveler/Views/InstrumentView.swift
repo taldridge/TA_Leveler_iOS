@@ -16,6 +16,7 @@ struct InstrumentView: View {
     @State private var mode: Mode = .level
     /// Unwrapped (continuous) needle angle, degrees; tracks
     /// heading without 0/360 wrap so motion never flips.
+    @State private var blinkDate = Date()
     @State private var needleDeg: Double? = nil
 
     enum Mode: String, CaseIterable {
@@ -76,15 +77,14 @@ struct InstrumentView: View {
             .pickerStyle(.segmented)
             .colorMultiply(red)
 
-            TimelineView(.periodic(from: .now, by: 0.25)) { ctx in
-                LEDRingView(outerOn: outerOn, innerOn: innerOn,
-                            centerOn: polarCenterOn(at: ctx.date),
-                            brightness: mode == .level ? levelBrightness : nil,
-                            pointerRadians: mode == .compass ? needleDeg.map { $0 * .pi / 180 } : nil,
-                            declinationHashRadians: mode == .compass ? declinationHashRadians : nil,
-                            bubble: mode == .level ? (bubbleXY.x, bubbleXY.y, bubbleRadius) : nil)
-                    .frame(maxWidth: 320)
-            }
+            LEDRingView(outerOn: outerOn, innerOn: innerOn,
+                        centerOn: polarCenterOn(at: blinkDate),
+                        brightness: mode == .level ? levelBrightness : nil,
+                        pointerRadians: mode == .compass ? needleDeg.map { $0 * .pi / 180 } : nil,
+                        declinationHashRadians: mode == .compass ? declinationHashRadians : nil,
+                        bubble: mode == .level ? (bubbleXY.x, bubbleXY.y, bubbleRadius) : nil)
+                .frame(maxWidth: 320)
+                .onReceive(Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()) { blinkDate = $0 }
 
             Text(readout)
                 .font(.system(.title3, design: .monospaced))
