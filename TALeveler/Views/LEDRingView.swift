@@ -63,9 +63,9 @@ struct LEDRingView: View {
                     Capsule()
                         .fill(red)
                         .frame(width: side * 0.014, height: side * 0.055)
+                        .rotationEffect(.radians(declinationHashRadians))
                         .position(x: c + side * 0.485 * sin(declinationHashRadians),
                                   y: c - side * 0.485 * cos(declinationHashRadians))
-                        .rotationEffect(.radians(declinationHashRadians))
 
                 }
                 if let pointerRadians {
