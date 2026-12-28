@@ -13,7 +13,7 @@ struct InstrumentView: View {
     @EnvironmentObject private var tppa: TPPAClient
     @State private var lastPAState: PAState = .outside
     @StateObject private var sensors = PhoneSensors()
-    @State private var mode: Mode = .level
+    @AppStorage("instrumentMode") private var mode: Mode = .level
     /// Unwrapped (continuous) needle angle, degrees; tracks
     /// heading without 0/360 wrap so motion never flips.
     @State private var blinkDate = Date()
