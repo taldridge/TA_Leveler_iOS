@@ -20,6 +20,14 @@ final class TPPAClient: ObservableObject {
     }
 
     @Published private(set) var alignment: Alignment?
+    /// TPPA cycle phase legend: each knob move needs a 3-5 s
+    /// exposure + plate solve before errors update. Inferred
+    /// from message timing (ninaAPI spec has no phase field):
+    /// fresh alignment -> "Solved", then "Exposing…" while
+    /// waiting for the next update, "Solving…" after exposure
+    /// window. Confirm against NINA screen on first live run.
+    @Published private(set) var phase = ""
+    private var phaseTask: Task<Void, Never>?
     @Published private(set) var connected = false
     @Published private(set) var lastError: String?
 
@@ -84,6 +92,16 @@ final class TPPAClient: ObservableObject {
         }
         if let response = decoded.Response {
             alignment = response
+            phase = "Solved — adjust, then wait"
+            phaseTask?.cancel()
+            phaseTask = Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                guard !Task.isCancelled else { return }
+                self?.phase = "Exposing…"
+                try? await Task.sleep(nanoseconds: 4_000_000_000)
+                guard !Task.isCancelled else { return }
+                self?.phase = "Solving…"
+            }
         }
         if let error = decoded.Error, !error.isEmpty {
             lastError = error
