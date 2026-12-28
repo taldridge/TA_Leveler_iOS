@@ -260,6 +260,16 @@ struct InstrumentView: View {
         return h > 180 ? h - 360 : h
     }
 
+    private var placeLine: String {
+        var parts: [String] = []
+        if let c = sensors.cityState { parts.append(c) }
+        if let a = sensors.altitudeFt { parts.append(String(format: "%.0f ft", a)) }
+        if let la = sensors.latitude, let lo = sensors.longitude {
+            parts.append(maidenhead(lat: la, lon: lo))
+        }
+        return parts.isEmpty ? "" : "\n" + parts.joined(separator: "  ")
+    }
+
     private var readout: String {
         switch mode {
         case .level:
@@ -272,10 +282,12 @@ struct InstrumentView: View {
                 return String(format: "heading %.1f° true ±%.0f°\n⚠ magnetic interference — move from steel / recalibrate",
                               h, max(sensors.headingAccuracyDeg ?? 0, 0))
             }
+            var s = String(format: "heading %.1f° true", h)
             if let d = declinationDeg {
-                return String(format: "heading %.1f° true\nM DEC = %+.0f°", h, d)
+                s += String(format: "\nM DEC = %+.0f°", d)
             }
-            return String(format: "heading %.1f° true", h)
+            s += placeLine
+            return s
         case .polar:
             return String(format: "elev %.2f°→%.2f°\naz err %+.1f°",
                           pitchDeg, latitude, azimuthError)
