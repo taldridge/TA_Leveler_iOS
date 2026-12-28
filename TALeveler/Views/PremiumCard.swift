@@ -31,6 +31,11 @@ struct PremiumCard: View {
                 }
             }
 
+            if PremiumGate.isTestFlight {
+                Toggle("Test purchase flow", isOn: $premium.testPurchaseFlow)
+                    .toggleStyle(NightToggleStyle())
+            }
+
             if let error = premium.purchaseError {
                 Text(error)
                     .font(.caption)
