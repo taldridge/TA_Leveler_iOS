@@ -20,7 +20,14 @@ final class PremiumGate: ObservableObject {
     @Published private(set) var licenseProduct: Product?
     @Published var purchaseError: String?
 
-    var isPremium: Bool { unlockedByRuler || unlockedByLicense || Self.isTestFlight }
+    /// Debug: disable TestFlight auto-unlock to test purchase flow.
+    @Published var testPurchaseFlow = UserDefaults.standard.bool(forKey: "premium.testPurchaseFlow") {
+        didSet { UserDefaults.standard.set(testPurchaseFlow, forKey: "premium.testPurchaseFlow") }
+    }
+    var isPremium: Bool {
+        unlockedByRuler || unlockedByLicense
+            || (Self.isTestFlight && !testPurchaseFlow)
+    }
     /// TestFlight builds unlock premium for testing; App Store
     /// builds do not (sandbox receipt only in TestFlight).
     static var isTestFlight: Bool {
