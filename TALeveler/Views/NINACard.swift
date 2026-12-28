@@ -51,6 +51,11 @@ struct NINACard: View {
                     errorLine("Altitude error", a.AltitudeError)
                     errorLine("Total error", a.TotalError)
                 }
+                if !tppa.phase.isEmpty {
+                    Text(tppa.phase)
+                        .font(.headline.monospaced())
+                        .foregroundStyle(Theme.accentRed)
+                }
                 Text("Units unconfirmed — compare with NINA screen on first run.")
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryText)
