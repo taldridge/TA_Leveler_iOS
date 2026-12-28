@@ -12,6 +12,8 @@ final class TPPAClient: ObservableObject {
         var AzimuthError: Double?
         var AltitudeError: Double?
         var TotalError: Double?
+        var Status: String?
+        var Progress: Double?
     }
     struct Message: Decodable {
         var Response: Alignment?
@@ -20,12 +22,12 @@ final class TPPAClient: ObservableObject {
     }
 
     @Published private(set) var alignment: Alignment?
-    /// TPPA cycle phase legend: each knob move needs a 3-5 s
-    /// exposure + plate solve before errors update. Inferred
-    /// from message timing (ninaAPI spec has no phase field):
-    /// fresh alignment -> "Solved", then "Exposing…" while
-    /// waiting for the next update, "Solving…" after exposure
-    /// window. Confirm against NINA screen on first live run.
+    /// TPPA cycle phase legend. ninaAPI Progress Response
+    /// carries Status string + Progress fraction (verified in
+    /// websocket_spec.yaml / TPPASocket.cs Dec 28 2026); show
+    /// Status verbatim when present. Timing inference below is
+    /// fallback only if Status strings lack expose/solve detail.
+    /// Confirm Status wording on first live NINA run.
     @Published private(set) var phase = ""
     private var phaseTask: Task<Void, Never>?
     @Published private(set) var connected = false
@@ -91,6 +93,11 @@ final class TPPAClient: ObservableObject {
             return
         }
         if let response = decoded.Response {
+            if let status = response.Status, !status.isEmpty {
+                phase = status
+                phaseTask?.cancel()
+                return
+            }
             alignment = response
             phase = "Solved — adjust, then wait"
             phaseTask?.cancel()
