@@ -16,6 +16,9 @@ final class PhoneSensors: NSObject, ObservableObject, CLLocationManagerDelegate 
     @Published var backAzDeg = 0.0    // back-normal azimuth (true)
     @Published var latitude: Double?
     @Published var longitude: Double?
+    @Published var altitudeFt: Double?
+    @Published var cityState: String?
+    private var lastGeocode = Date.distantPast
 
     private let motion = CMMotionManager()
     private let location = CLLocationManager()
@@ -66,10 +69,23 @@ final class PhoneSensors: NSObject, ObservableObject, CLLocationManagerDelegate 
 
     nonisolated func locationManager(_ manager: CLLocationManager,
                                      didUpdateLocations locations: [CLLocation]) {
-        let coord = locations.last?.coordinate
+        guard let loc = locations.last else { return }
+        let coord = loc.coordinate
+        let altFt = loc.altitude * 3.28084
         Task { @MainActor in
-            self.latitude = coord?.latitude
-            self.longitude = coord?.longitude
+            self.latitude = coord.latitude
+            self.longitude = coord.longitude
+            self.altitudeFt = altFt
+            // Reverse geocode at most every 5 min.
+            if Date().timeIntervalSince(self.lastGeocode) > 300 {
+                self.lastGeocode = Date()
+                CLGeocoder().reverseGeocodeLocation(loc) { marks, _ in
+                    guard let m = marks?.first else { return }
+                    let s = [m.locality, m.administrativeArea]
+                        .compactMap { $0 }.joined(separator: ", ")
+                    Task { @MainActor in self.cityState = s.isEmpty ? nil : s }
+                }
+            }
         }
     }
 
@@ -128,4 +144,17 @@ enum AstroClock {
         return (String(format: "%02dh%02dm%02ds", h, m, s),
                 String(format: "%@%02d°%02d′", sign, dd, dm))
     }
+}
+
+
+/// Maidenhead grid square (6-char) from lat/lon.
+func maidenhead(lat: Double, lon: Double) -> String {
+    var lo = lon + 180, la = lat + 90
+    let f1 = Int(lo / 20), f2 = Int(la / 10)
+    lo -= Double(f1) * 20; la -= Double(f2) * 10
+    let s1 = Int(lo / 2), s2 = Int(la / 1)
+    lo -= Double(s1) * 2; la -= Double(s2) * 1
+    let t1 = Int(lo / (2.0/24)), t2 = Int(la / (1.0/24))
+    let A = Array("ABCDEFGHIJKLMNOPQR")
+    return "\(A[f1])\(A[f2])\(s1)\(s2)\(String(UnicodeScalar(97+t1)!))\(String(UnicodeScalar(97+t2)!))"
 }
