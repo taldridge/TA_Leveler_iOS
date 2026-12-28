@@ -90,7 +90,7 @@ struct InstrumentView: View {
                 .font(.system(.title3, design: .monospaced))
                 .foregroundStyle(red)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
+                .lineLimit(3)
                 .minimumScaleFactor(0.5)
 
             Divider().background(redDim)
