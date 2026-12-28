@@ -21,6 +21,10 @@ struct ContentView: View {
                         StatusCard()
                         SetupCard()
                     }
+                    // Free v1.0: premium hidden entirely (no locked
+                    // cards, no purchase path) until IAP update.
+                    // TestFlight builds show premium for testing.
+                    if PremiumGate.isTestFlight {
                     PremiumGateView(feature: "NINA link (TPPA)") {
                         NINACard()
                     }
@@ -37,6 +41,7 @@ struct ContentView: View {
                         PhoneSensorCard()
                     }
                     PremiumCard()
+                    }
                     if let error = viewModel.errorMessage {
                         Text(error)
                             .font(.callout)
