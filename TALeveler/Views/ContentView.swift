@@ -16,10 +16,12 @@ struct ContentView: View {
                     Toggle("Night mode (red)", isOn: $nightMode)
                         .toggleStyle(NightToggleStyle())
                     InstrumentView()
-                    ConnectionCard()
-                    if viewModel.isConnected {
-                        StatusCard()
-                        SetupCard()
+                    if PremiumGate.isTestFlight {
+                        ConnectionCard()
+                        if viewModel.isConnected {
+                            StatusCard()
+                            SetupCard()
+                        }
                     }
                     // Free v1.0: premium hidden entirely (no locked
                     // cards, no purchase path) until IAP update.
