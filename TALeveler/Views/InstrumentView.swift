@@ -59,6 +59,7 @@ struct InstrumentView: View {
 
     var body: some View {
         VStack(spacing: 16) {
+            if PremiumGate.isTestFlight {
             HStack {
                 Text(usingRuler ? "RULER" : "PHONE ONLY")
                     .font(.caption.weight(.semibold))
@@ -69,6 +70,7 @@ struct InstrumentView: View {
                         .font(.caption.monospaced())
                         .foregroundStyle(red)
                 }
+            }
             }
 
             Picker("Mode", selection: $mode) {
