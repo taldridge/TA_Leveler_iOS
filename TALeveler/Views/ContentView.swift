@@ -61,6 +61,7 @@ struct ContentView: View {
         .tint(Theme.accent)
         .foregroundStyle(Theme.primaryText)
         .preferredColorScheme(nightMode ? .dark : .light)
+        .statusBarHidden(nightMode)
         .id(nightMode)
     }
 }
