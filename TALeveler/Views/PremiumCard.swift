@@ -17,7 +17,7 @@ struct PremiumCard: View {
                      : "Unlocked for TestFlight testing.")
                     .foregroundStyle(Theme.primaryText)
             } else {
-                Text("TPPA link, vibration/resonance, calibration tools, logging. Included with a purchased ruler, or one-time license for DIY builds.")
+                Text("DSC/push-to, TPPA link, vibration/resonance, calibration tools. Included with a purchased ruler, or one-time license for DIY builds.")
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryText)
 
@@ -48,7 +48,7 @@ struct PremiumCard: View {
         if let product = premium.licenseProduct {
             return "Unlock \(product.displayPrice)"
         }
-        return "Unlock $19"
+        return "Unlock $19.99"
     }
 }
 

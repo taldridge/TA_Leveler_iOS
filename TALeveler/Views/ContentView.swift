@@ -39,9 +39,6 @@ struct ContentView: View {
                     PremiumGateView(feature: "DSC / push-to") {
                         DSCCard()
                     }
-                    PremiumGateView(feature: "Phone sensor") {
-                        PhoneSensorCard()
-                    }
                     PremiumCard()
                     }
                     if let error = viewModel.errorMessage {
