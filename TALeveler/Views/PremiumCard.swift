@@ -36,6 +36,9 @@ struct PremiumCard: View {
                     .toggleStyle(NightToggleStyle())
             }
 
+            if let status = premium.purchaseStatus {
+                Text(status).font(.caption).foregroundStyle(Theme.primaryText)
+            }
             if let error = premium.purchaseError {
                 Text(error)
                     .font(.caption)
