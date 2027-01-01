@@ -42,8 +42,9 @@ final class PhoneSensors: NSObject, ObservableObject, CLLocationManagerDelegate 
                 // Reference frame xMagneticNorthZVertical:
                 // x=north, y=west... use rotation matrix columns.
                 let m = a.rotationMatrix
-                // device -Z in world = -(third column)
-                let wx = -m.m13, wy = -m.m23, wz = -m.m33
+                // device -Z in world = -(third row); bench-verified
+                // Jan 1, 2027: column form gave Az 107 at Polaris.
+                let wx = -m.m31, wy = -m.m32, wz = -m.m33
                 self.backAltDeg = asin(max(-1, min(1, wz))) * 180 / .pi
                 // Frame xMagneticNorthZVertical: X=north, Z=up,
                 // so Y=west (right-hand rule) -> atan2(-wy, wx).
