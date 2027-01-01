@@ -3,8 +3,24 @@ import SwiftUI
 /// Vibration / resonance from the phone accelerometer (premium).
 /// Rigidly couple the phone to the mount (saddle/clamp); tap the
 /// mount and read dominant frequency + damping from the decay.
+/// Saved vibration snapshot for before/after comparison.
+private struct SavedVibration: Codable {
+    var date: Date
+    var rmsMG: Double
+    var peakMG: Double
+    var dominantHz: Double?
+    var dampingRatio: Double?
+    var spectrum: [Double]
+}
+
 struct VibrationCard: View {
     @StateObject private var analyzer = VibrationAnalyzer()
+    @AppStorage("savedVibrationJSON") private var savedJSON = ""
+
+    private var saved: SavedVibration? {
+        guard let data = savedJSON.data(using: .utf8) else { return nil }
+        return try? JSONDecoder().decode(SavedVibration.self, from: data)
+    }
 
     var body: some View {
         NightCard {
@@ -17,18 +33,63 @@ struct VibrationCard: View {
                 stat("Damping ζ", analyzer.dampingRatio.map { String(format: "%.3f", $0) } ?? "—")
             }
 
+            if analyzer.analyzing {
+                Text(String(format: "Analyzing… %.0f%% (first FFT needs ~10 s)",
+                            analyzer.fillProgress * 100))
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Theme.primaryText)
+                ProgressView(value: analyzer.fillProgress)
+            }
+
             if !analyzer.spectrum.isEmpty {
-                SpectrumBars(db: analyzer.spectrum)
-                    .frame(height: 64)
-                Text("0.5–50 Hz, dB rel. peak. Tap the mount; ζ from decay envelope.")
+                ZStack(alignment: .bottom) {
+                    if let saved {
+                        SpectrumBars(db: saved.spectrum, dim: true)
+                    }
+                    SpectrumBars(db: analyzer.spectrum)
+                }
+                .frame(height: 64)
+                Text(saved == nil
+                     ? "0.5–50 Hz, dB rel. peak. Tap the mount; ζ from decay envelope."
+                     : "0.5–50 Hz, dB rel. peak. Dim bars = saved snapshot.")
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryText)
             }
 
-            Button(analyzer.running ? "Stop" : "Start measuring") {
-                analyzer.running ? analyzer.stop() : analyzer.start()
+            if let saved {
+                Text(String(format: "Saved %@: RMS %.1f mg, Peak %.1f mg, Dominant %@, ζ %@",
+                            saved.date.formatted(date: .abbreviated, time: .shortened),
+                            saved.rmsMG, saved.peakMG,
+                            saved.dominantHz.map { String(format: "%.1f Hz", $0) } ?? "—",
+                            saved.dampingRatio.map { String(format: "%.3f", $0) } ?? "—"))
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(Theme.secondaryText)
             }
-            .buttonStyle(.bordered)
+
+            HStack {
+                Button(analyzer.running ? "Stop" : "Start measuring") {
+                    analyzer.running ? analyzer.stop() : analyzer.start()
+                }
+                .buttonStyle(.bordered)
+                if !analyzer.spectrum.isEmpty {
+                    Button("Save for comparison") {
+                        let snap = SavedVibration(date: Date(),
+                                                  rmsMG: analyzer.rmsMG,
+                                                  peakMG: analyzer.peakMG,
+                                                  dominantHz: analyzer.dominantHz,
+                                                  dampingRatio: analyzer.dampingRatio,
+                                                  spectrum: analyzer.spectrum)
+                        if let data = try? JSONEncoder().encode(snap) {
+                            savedJSON = String(decoding: data, as: UTF8.self)
+                        }
+                    }
+                    .buttonStyle(.bordered)
+                }
+                if saved != nil {
+                    Button("Clear saved") { savedJSON = "" }
+                        .buttonStyle(.bordered)
+                }
+            }
 
             Text("Phone must be rigidly coupled to the mount, not hand-held. Mount-scale motion only; ruler covers high-frequency vibration.")
                 .font(.caption)
@@ -49,13 +110,14 @@ struct VibrationCard: View {
 
 private struct SpectrumBars: View {
     let db: [Double]  // 0 dB at peak, negative below
+    var dim = false
 
     var body: some View {
         GeometryReader { geo in
             HStack(alignment: .bottom, spacing: 1) {
                 ForEach(Array(db.enumerated()), id: \.offset) { _, v in
                     Rectangle()
-                        .fill(Theme.accentRed)
+                        .fill(Theme.accentRed.opacity(dim ? 0.35 : 1))
                         .frame(width: max(1, geo.size.width / CGFloat(db.count) - 1),
                                height: max(1, geo.size.height * CGFloat(max(0, (v + 60) / 60))))
                 }

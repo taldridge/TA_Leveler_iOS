@@ -15,6 +15,9 @@ final class VibrationAnalyzer: ObservableObject {
     @Published var dominantHz: Double?  // strongest FFT bin 0.5...45 Hz
     @Published var dampingRatio: Double? // from envelope decay
     @Published var spectrum: [Double] = [] // dB rel. peak, 0...50 Hz bins
+    /// 0...1 fill of first FFT window; <1 means still analyzing.
+    @Published var fillProgress = 0.0
+    var analyzing: Bool { running && spectrum.isEmpty }
 
     private let motion = CMMotionManager()
     private var samples: [Double] = []   // |a| - 1g, in g
@@ -25,8 +28,12 @@ final class VibrationAnalyzer: ObservableObject {
     func start() {
         guard !running else { return }
         running = true
+        // Fresh screen every start: no stale FFT/stats.
         samples = []
         envelope = []
+        rmsMG = 0; peakMG = 0
+        dominantHz = nil; dampingRatio = nil
+        spectrum = []; fillProgress = 0
         guard motion.isAccelerometerAvailable else {
             simulate()
             return
@@ -47,6 +54,7 @@ final class VibrationAnalyzer: ObservableObject {
     private func ingest(_ g: Double) {
         samples.append(g)
         if samples.count > window * 2 { samples.removeFirst(samples.count - window * 2) }
+        fillProgress = min(1, Double(samples.count) / Double(window))
         guard samples.count >= window else { return }
         let w = Array(samples.suffix(window))
         let mean = w.reduce(0, +) / Double(window)
