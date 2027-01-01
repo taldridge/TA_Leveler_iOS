@@ -62,6 +62,8 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
             .foregroundStyle(Theme.night ? Color.black : Color.white)
             .frame(minHeight: 48)
             .padding(.horizontal, 18)
