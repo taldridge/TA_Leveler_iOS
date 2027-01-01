@@ -7,8 +7,12 @@ struct ContentView: View {
     var body: some View {
         let _ = { Theme.currentNight = nightMode }()
         NavigationStack {
+            GeometryReader { geo in
             ScrollView {
                 VStack(spacing: 16) {
+                    // Instrument screen fills the viewport; cards
+                    // start below the fold (scroll to reach).
+                    VStack(spacing: 16) {
                     Text("TA Leveler")
                         .font(.title2.bold())
                         .foregroundStyle(Theme.primaryText)
@@ -16,6 +20,9 @@ struct ContentView: View {
                     Toggle("Night mode (red)", isOn: $nightMode)
                         .toggleStyle(NightToggleStyle())
                     InstrumentView()
+                    Spacer(minLength: 0)
+                    }
+                    .frame(minHeight: geo.size.height - 32)
                     if PremiumGate.isTestFlight {
                         ConnectionCard()
                         if viewModel.isConnected {
@@ -57,6 +64,7 @@ struct ContentView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Theme.background, for: .navigationBar)
             .toolbarColorScheme(nightMode ? .dark : .light, for: .navigationBar)
+            }
         }
         .tint(Theme.accent)
         .foregroundStyle(Theme.primaryText)
