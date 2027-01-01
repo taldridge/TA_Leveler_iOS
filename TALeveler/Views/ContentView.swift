@@ -22,7 +22,7 @@ struct ContentView: View {
                     InstrumentView()
                     Spacer(minLength: 0)
                     }
-                    .frame(minHeight: geo.size.height - 32)
+                    .frame(minHeight: geo.size.height)
                     if PremiumGate.isTestFlight {
                         ConnectionCard()
                         if viewModel.isConnected {
