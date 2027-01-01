@@ -71,8 +71,33 @@ struct ContentView: View {
         .preferredColorScheme(nightMode ? .dark : .light)
         .statusBarHidden(nightMode)
         .id(nightMode)
-        .onAppear { applyTabBarAppearance() }
-        .onChange(of: nightMode) { _, _ in applyTabBarAppearance() }
+        .toolbar(.hidden, for: .tabBar)
+        .safeAreaInset(edge: .bottom) {
+            if PremiumGate.isTestFlight {
+                HStack {
+                    tabButton(0, "Level", "level")
+                    tabButton(1, "Vibration", "waveform.path.ecg")
+                    tabButton(2, "DSC", "scope")
+                    tabButton(3, "TPPA", "target")
+                    tabButton(4, "More", "ellipsis.circle")
+                }
+                .padding(.vertical, 6)
+                .background(Theme.background)
+            }
+        }
+    }
+
+    private func tabButton(_ index: Int, _ title: String,
+                           _ icon: String) -> some View {
+        Button { tab = index } label: {
+            VStack(spacing: 2) {
+                Image(systemName: icon)
+                Text(title).font(.caption2)
+            }
+            .foregroundStyle(tab == index ? Theme.accentRed
+                                          : Theme.secondaryText)
+            .frame(maxWidth: .infinity)
+        }
     }
 
     private func applyTabBarAppearance() {
