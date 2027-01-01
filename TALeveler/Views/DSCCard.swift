@@ -47,8 +47,17 @@ struct DSCCard: View {
             CardTitle(text: "DSC / push-to (\(usingRuler ? "ruler" : "phone"))")
 
             if !usingRuler {
-                Toggle("Handheld (back of phone points)", isOn: $handheld)
-                    .toggleStyle(NightToggleStyle())
+                HStack {
+                    Text("Pointing surface")
+                        .foregroundStyle(Theme.primaryText)
+                    Spacer()
+                    Picker("Pointing surface", selection: $handheld) {
+                        Text("Top").tag(false)
+                        Text("Back").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 150)
+                }
                     .foregroundStyle(Theme.primaryText)
                     .onChange(of: handheld) { _, _ in
                         syncAz = 0; syncAlt = 0; synced = false
