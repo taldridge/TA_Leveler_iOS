@@ -115,13 +115,13 @@ struct DSCCard: View {
                 targetView(target: target, pointing: p, ra: rd.ra, dec: rd.dec, lst: lst)
             }
 
-            HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 12) {
                 Button(target == nil ? "Pick target" : "Change target") {
                     showPicker = true
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 if target != nil {
-                    Button("Sync on target") {
+                    Button("Sync") {
                         sync(now: now)
                     }
                     .buttonStyle(.bordered)
