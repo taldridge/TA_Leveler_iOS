@@ -6,6 +6,7 @@ struct ContentView: View {
 
     var body: some View {
         let _ = { Theme.currentNight = nightMode }()
+        TabView {
         NavigationStack {
             GeometryReader { geo in
             ScrollView {
@@ -37,9 +38,6 @@ struct ContentView: View {
                     PremiumGateView(feature: "NINA link (TPPA)") {
                         NINACard()
                     }
-                    PremiumGateView(feature: "Vibration / resonance") {
-                        VibrationCard()
-                    }
                     PremiumGateView(feature: "Calibration tools") {
                         CalibrationCard()
                     }
@@ -65,6 +63,18 @@ struct ContentView: View {
             .toolbarBackground(Theme.background, for: .navigationBar)
             .toolbarColorScheme(nightMode ? .dark : .light, for: .navigationBar)
             }
+        }
+        .tabItem { Label("Leveler", systemImage: "level") }
+        if PremiumGate.isTestFlight {
+            ScrollView {
+                PremiumGateView(feature: "Vibration / resonance") {
+                    VibrationCard()
+                }
+                .padding()
+            }
+            .background(Theme.background.ignoresSafeArea())
+            .tabItem { Label("Vibration", systemImage: "waveform.path.ecg") }
+        }
         }
         .tint(Theme.accent)
         .foregroundStyle(Theme.primaryText)

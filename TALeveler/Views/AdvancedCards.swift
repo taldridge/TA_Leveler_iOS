@@ -44,14 +44,14 @@ struct VibrationCard: View {
             if !analyzer.spectrum.isEmpty {
                 ZStack(alignment: .bottom) {
                     if let saved {
-                        SpectrumBars(db: saved.spectrum, dim: true)
+                        SpectrumBars(db: saved.spectrum, outline: true)
                     }
                     SpectrumBars(db: analyzer.spectrum)
                 }
-                .frame(height: 64)
+                .frame(height: 180)
                 Text(saved == nil
                      ? "0.5–50 Hz, dB rel. peak. Tap the mount; ζ from decay envelope."
-                     : "0.5–50 Hz, dB rel. peak. Dim bars = saved snapshot.")
+                     : "0.5–50 Hz, dB rel. peak. Outlined bars = saved snapshot.")
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryText)
             }
@@ -62,8 +62,8 @@ struct VibrationCard: View {
                             saved.rmsMG, saved.peakMG,
                             saved.dominantHz.map { String(format: "%.1f Hz", $0) } ?? "—",
                             saved.dampingRatio.map { String(format: "%.3f", $0) } ?? "—"))
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(Theme.secondaryText)
+                    .font(.callout.monospacedDigit())
+                    .foregroundStyle(Theme.primaryText)
             }
 
             HStack {
@@ -110,14 +110,17 @@ struct VibrationCard: View {
 
 private struct SpectrumBars: View {
     let db: [Double]  // 0 dB at peak, negative below
-    var dim = false
+    var outline = false
 
     var body: some View {
         GeometryReader { geo in
             HStack(alignment: .bottom, spacing: 1) {
                 ForEach(Array(db.enumerated()), id: \.offset) { _, v in
                     Rectangle()
-                        .fill(Theme.accentRed.opacity(dim ? 0.35 : 1))
+                        .fill(outline ? Color.clear : Theme.accentRed)
+                        .overlay(Rectangle().stroke(
+                            outline ? Theme.primaryText : Color.clear,
+                            lineWidth: 1))
                         .frame(width: max(1, geo.size.width / CGFloat(db.count) - 1),
                                height: max(1, geo.size.height * CGFloat(max(0, (v + 60) / 60))))
                 }
