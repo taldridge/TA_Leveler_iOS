@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Tab-launched functions; Level is Home, always one tap away.
 /// Free v1.0: premium/board tabs hidden outside TestFlight.
@@ -70,6 +71,31 @@ struct ContentView: View {
         .preferredColorScheme(nightMode ? .dark : .light)
         .statusBarHidden(nightMode)
         .id(nightMode)
+        .onAppear { applyTabBarAppearance() }
+        .onChange(of: nightMode) { _, _ in applyTabBarAppearance() }
+    }
+
+    private func applyTabBarAppearance() {
+        let appearance = UITabBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = nightMode ? .black
+            : UIColor(white: 0.96, alpha: 1)
+        let normal = nightMode
+            ? UIColor(red: 0.62, green: 0.16, blue: 0.11, alpha: 1)
+            : UIColor(white: 0.22, alpha: 1)
+        let selected = nightMode
+            ? UIColor(red: 1.0, green: 0.18, blue: 0.10, alpha: 1)
+            : UIColor(red: 0.80, green: 0.05, blue: 0.02, alpha: 1)
+        for item in [appearance.stackedLayoutAppearance,
+                     appearance.inlineLayoutAppearance,
+                     appearance.compactInlineLayoutAppearance] {
+            item.normal.iconColor = normal
+            item.normal.titleTextAttributes = [.foregroundColor: normal]
+            item.selected.iconColor = selected
+            item.selected.titleTextAttributes = [.foregroundColor: selected]
+        }
+        UITabBar.appearance().standardAppearance = appearance
+        UITabBar.appearance().scrollEdgeAppearance = appearance
     }
 
     private func screen<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
