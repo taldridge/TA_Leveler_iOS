@@ -96,7 +96,8 @@ struct ContentView: View {
             }
             .foregroundStyle(tab == index ? Theme.accentRed
                                           : Theme.secondaryText)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .contentShape(Rectangle())
         }
     }
 

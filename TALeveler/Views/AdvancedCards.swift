@@ -70,7 +70,7 @@ struct VibrationCard: View {
                 Button(analyzer.running ? "Stop" : "Start measuring") {
                     analyzer.running ? analyzer.stop() : analyzer.start()
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(PrimaryButtonStyle())
                 if !analyzer.spectrum.isEmpty {
                     Button("Save for comparison") {
                         let snap = SavedVibration(date: Date(),

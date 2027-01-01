@@ -37,6 +37,7 @@ struct NINACard: View {
                                      port: Int(port) ?? 1888)
                     }
                 }
+                .buttonStyle(PrimaryButtonStyle())
                 .disabled(host.isEmpty)
 
                 if tppa.connected {
