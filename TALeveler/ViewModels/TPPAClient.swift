@@ -38,6 +38,7 @@ final class TPPAClient: ObservableObject {
 
     func connect(host: String, port: Int) {
         disconnect()
+        alignment = nil; phase = "Connecting…"; lastError = nil
         guard let url = URL(string: "ws://\(host):\(port)/v2/tppa") else {
             lastError = "Bad host/port."
             return
@@ -67,10 +68,14 @@ final class TPPAClient: ObservableObject {
         task?.cancel(with: .goingAway, reason: nil)
         task = nil
         connected = false
+        alignment = nil; phase = ""
     }
 
     /// Actions per ninaAPI websocket spec.
     func send(action: String) {
+        if action == "start-alignment" {
+            alignment = nil; phase = "Starting…"; lastError = nil
+        }
         let payload = "{\"Action\":\"\(action)\"}"
         task?.send(.string(payload)) { [weak self] error in
             if let error {

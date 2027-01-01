@@ -78,6 +78,10 @@ struct InstrumentView: View {
             }
             .pickerStyle(.segmented)
             .colorMultiply(red)
+            .onChange(of: mode) { _, _ in
+                needleDeg = nil
+                lastPAState = .outside
+            }
 
             LEDRingView(outerOn: outerOn, innerOn: innerOn,
                         centerOn: polarCenterOn(at: blinkDate),

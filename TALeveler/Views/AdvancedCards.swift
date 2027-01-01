@@ -179,6 +179,11 @@ struct CalibrationCard: View {
                     .font(.callout)
                     .foregroundStyle(acc < 0 || acc > 15 ? Theme.accentRed : Theme.primaryText)
             }
+            if sensors.headingAccuracyDeg == nil {
+                Text("Acquiring compass…")
+                    .font(.callout)
+                    .foregroundStyle(Theme.secondaryText)
+            }
             if let dec = sensors.declinationDeg {
                 Text(String(format: "Magnetic declination %+.1f° (phone)", dec))
                     .font(.callout.monospacedDigit())

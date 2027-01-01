@@ -63,6 +63,7 @@ struct DSCCard: View {
                 List(Catalog.objects) { obj in
                     Button {
                         target = obj
+                        lastBeepBand = -1
                         showPicker = false
                     } label: {
                         HStack {
@@ -115,7 +116,7 @@ struct DSCCard: View {
                         sync(now: now)
                     }
                     .buttonStyle(.bordered)
-                    Button("Clear") { target = nil }
+                    Button("Clear") { target = nil; lastBeepBand = -1 }
                         .buttonStyle(.bordered)
                 }
             }
@@ -129,7 +130,7 @@ struct DSCCard: View {
                 .font(.caption)
                 .foregroundStyle(Theme.secondaryText)
         } else {
-            Text("Heading unavailable — set location / calibrate.")
+            Text("Acquiring heading… (set location / calibrate if this persists)")
                 .font(.callout)
                 .foregroundStyle(Theme.secondaryText)
         }

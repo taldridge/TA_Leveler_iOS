@@ -60,7 +60,7 @@ struct NINACard: View {
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryText)
             } else if tppa.connected {
-                Text("Connected. Waiting for TPPA data…")
+                Text(tppa.phase.isEmpty ? "Connected. Waiting for TPPA data…" : tppa.phase)
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryText)
             }
