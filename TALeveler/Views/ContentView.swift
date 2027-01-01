@@ -1,19 +1,18 @@
 import SwiftUI
 
+/// Tab-launched functions; Level is Home, always one tap away.
+/// Free v1.0: premium/board tabs hidden outside TestFlight.
 struct ContentView: View {
     @EnvironmentObject private var viewModel: LevelerViewModel
     @AppStorage("nightMode") private var nightMode = true
+    @State private var tab = 0
 
     var body: some View {
         let _ = { Theme.currentNight = nightMode }()
-        TabView {
-        NavigationStack {
-            GeometryReader { geo in
+        TabView(selection: $tab) {
+            // Home: instrument only, fills screen.
             ScrollView {
                 VStack(spacing: 16) {
-                    // Instrument screen fills the viewport; cards
-                    // start below the fold (scroll to reach).
-                    VStack(spacing: 16) {
                     Text("TA Leveler")
                         .font(.title2.bold())
                         .foregroundStyle(Theme.primaryText)
@@ -22,65 +21,61 @@ struct ContentView: View {
                         .toggleStyle(NightToggleStyle())
                     InstrumentView()
                     Spacer(minLength: 0)
-                    }
-                    .frame(minHeight: geo.size.height)
-                    if PremiumGate.isTestFlight {
+                }
+                .padding()
+            }
+            .background(Theme.background.ignoresSafeArea())
+            .tabItem { Label("Level", systemImage: "level") }
+            .tag(0)
+
+            if PremiumGate.isTestFlight {
+                screen { PremiumGateView(feature: "Vibration / resonance") { VibrationCard() } }
+                    .tabItem { Label("Vibration", systemImage: "waveform.path.ecg") }
+                    .tag(1)
+                screen { PremiumGateView(feature: "DSC / push-to") { DSCCard() } }
+                    .tabItem { Label("DSC", systemImage: "scope") }
+                    .tag(2)
+                screen { PremiumGateView(feature: "NINA link (TPPA)") { NINACard() } }
+                    .tabItem { Label("TPPA", systemImage: "target") }
+                    .tag(3)
+                ScrollView {
+                    VStack(spacing: 16) {
                         ConnectionCard()
                         if viewModel.isConnected {
                             StatusCard()
                             SetupCard()
                         }
+                        PremiumGateView(feature: "Calibration tools") { CalibrationCard() }
+                        PremiumCard()
+                        if let error = viewModel.errorMessage {
+                            Text(error)
+                                .font(.callout)
+                                .foregroundStyle(Theme.accentRed)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
-                    // Free v1.0: premium hidden entirely (no locked
-                    // cards, no purchase path) until IAP update.
-                    // TestFlight builds show premium for testing.
-                    if PremiumGate.isTestFlight {
-                    PremiumGateView(feature: "NINA link (TPPA)") {
-                        NINACard()
-                    }
-                    PremiumGateView(feature: "Calibration tools") {
-                        CalibrationCard()
-                    }
-                    PremiumGateView(feature: "DSC / push-to") {
-                        DSCCard()
-                    }
-                    PremiumCard()
-                    }
-                    if let error = viewModel.errorMessage {
-                        Text(error)
-                            .font(.callout)
-                            .foregroundStyle(Theme.accentRed)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+                    .padding()
                 }
-                .padding()
+                .scrollDismissesKeyboard(.interactively)
+                .background(Theme.background.ignoresSafeArea())
+                .tabItem { Label("More", systemImage: "ellipsis.circle") }
+                .tag(4)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .background(Theme.background.ignoresSafeArea())
-            .navigationTitle("")
-            .navigationBarHidden(true)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Theme.background, for: .navigationBar)
-            .toolbarColorScheme(nightMode ? .dark : .light, for: .navigationBar)
-            }
-        }
-        .tabItem { Label("Leveler", systemImage: "level") }
-        if PremiumGate.isTestFlight {
-            ScrollView {
-                PremiumGateView(feature: "Vibration / resonance") {
-                    VibrationCard()
-                }
-                .padding()
-            }
-            .background(Theme.background.ignoresSafeArea())
-            .tabItem { Label("Vibration", systemImage: "waveform.path.ecg") }
-        }
         }
         .tint(Theme.accent)
         .foregroundStyle(Theme.primaryText)
         .preferredColorScheme(nightMode ? .dark : .light)
         .statusBarHidden(nightMode)
         .id(nightMode)
+    }
+
+    private func screen<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        ScrollView {
+            content()
+                .padding()
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(Theme.background.ignoresSafeArea())
     }
 }
 
