@@ -63,6 +63,9 @@ struct ContentView: View {
             }
         }
         .tint(Theme.accent)
+        .toolbarBackground(Theme.background, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
+        .toolbarColorScheme(nightMode ? .dark : .light, for: .tabBar)
         .foregroundStyle(Theme.primaryText)
         .preferredColorScheme(nightMode ? .dark : .light)
         .statusBarHidden(nightMode)
