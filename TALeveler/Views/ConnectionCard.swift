@@ -30,14 +30,14 @@ struct ConnectionCard: View {
                 } label: {
                     Label("Disconnect", systemImage: "xmark.circle")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(SecondaryButtonStyle())
             } else if viewModel.isScanning {
                 Button {
                     viewModel.stopScanning()
                 } label: {
                     Label("Stop scanning", systemImage: "stop.circle")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(SecondaryButtonStyle())
 
                 if viewModel.boards.isEmpty {
                     HStack(spacing: 8) {
@@ -62,7 +62,7 @@ struct ConnectionCard: View {
                             Text("Connect")
                         }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SecondaryButtonStyle())
                     .disabled(viewModel.isBusy)
                 }
             } else {
@@ -71,7 +71,7 @@ struct ConnectionCard: View {
                 } label: {
                     Label("Scan for boards", systemImage: "antenna.radiowaves.left.and.right")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(SecondaryButtonStyle())
             }
 
             if let warning = viewModel.protocolWarning {

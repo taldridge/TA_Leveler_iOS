@@ -15,7 +15,7 @@ struct SetupCard: View {
             } label: {
                 Label("Set location & time from phone", systemImage: "location.fill")
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(SecondaryButtonStyle())
             .disabled(!viewModel.setupWritesAllowed || viewModel.isBusy)
 
             storedValues
@@ -28,7 +28,7 @@ struct SetupCard: View {
             } label: {
                 Label("Start magnetometer calibration", systemImage: "compass.drawing")
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(SecondaryButtonStyle())
             .disabled(!viewModel.setupWritesAllowed || viewModel.isBusy)
             Text("Follow the board's LED ring during the rotate/tilt routine.")
                 .font(.caption)
@@ -39,7 +39,7 @@ struct SetupCard: View {
             } label: {
                 Label("Clear stored location", systemImage: "trash")
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(SecondaryButtonStyle())
             .disabled(!viewModel.setupWritesAllowed || viewModel.isBusy)
             .confirmationDialog(
                 "Clear the board's stored location and time? It will revert to magnetic-only heading.",

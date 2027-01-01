@@ -71,3 +71,17 @@ struct PrimaryButtonStyle: ButtonStyle {
             .clipShape(Capsule())
     }
 }
+
+struct SecondaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+            .foregroundStyle(Theme.primaryText)
+            .frame(minHeight: 48)
+            .padding(.horizontal, 18)
+            .background(Theme.controlBackground.opacity(configuration.isPressed ? 0.7 : 1))
+            .clipShape(Capsule())
+    }
+}

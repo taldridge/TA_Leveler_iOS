@@ -51,12 +51,19 @@ struct DSCCard: View {
                     Text("Pointing surface")
                         .foregroundStyle(Theme.primaryText)
                     Spacer()
-                    Picker("Pointing surface", selection: $handheld) {
-                        Text("Top").tag(false)
-                        Text("Back").tag(true)
+                    HStack(spacing: 0) {
+                        ForEach([false, true], id: \.self) { value in
+                            Button(value ? "Back" : "Top") { handheld = value }
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(handheld == value
+                                    ? (Theme.night ? Color.black : Color.white)
+                                    : Theme.secondaryText)
+                                .frame(width: 75, height: 44)
+                                .background(handheld == value
+                                    ? Theme.accentRed : Theme.controlBackground)
+                        }
                     }
-                    .pickerStyle(.segmented)
-                    .frame(width: 150)
+                    .clipShape(Capsule())
                 }
                     .foregroundStyle(Theme.primaryText)
                     .onChange(of: handheld) { _, _ in
@@ -124,19 +131,19 @@ struct DSCCard: View {
                     Button("Sync") {
                         sync(now: now)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SecondaryButtonStyle())
                     Button("Clear") { target = nil; lastBeepBand = -1 }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(SecondaryButtonStyle())
                 }
             }
             if synced {
                 Button("Clear sync") { syncAz = 0; syncAlt = 0; synced = false }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SecondaryButtonStyle())
             }
             Text(handheld && !usingRuler
                  ? "Hold phone up, back facing the sky/object. Center a known object, pick it, Sync."
                  : "Align phone/ruler with scope axis, top edge toward objective. Center a known object, pick it, Sync — removes heading bias. Finder accuracy, not encoder class.")
-                .font(.caption)
+                .font(.callout)
                 .foregroundStyle(Theme.secondaryText)
         } else {
             Text("Acquiring heading… (set location / calibrate if this persists)")

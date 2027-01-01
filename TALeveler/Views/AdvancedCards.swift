@@ -83,11 +83,11 @@ struct VibrationCard: View {
                             savedJSON = String(decoding: data, as: UTF8.self)
                         }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SecondaryButtonStyle())
                 }
                 if saved != nil {
                     Button("Clear saved") { savedJSON = "" }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(SecondaryButtonStyle())
                 }
             }
 
@@ -152,7 +152,7 @@ struct CalibrationCard: View {
                     firstPitch = sensors.pitchDeg
                     firstRoll = sensors.rollDeg
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(SecondaryButtonStyle())
                 Text("Place phone on the surface, capture, rotate 180° in place, capture again. Zero = mean of the two.")
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryText)
@@ -163,14 +163,14 @@ struct CalibrationCard: View {
                     firstPitch = nil
                     firstRoll = nil
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(SecondaryButtonStyle())
                 Button("Cancel") { firstPitch = nil; firstRoll = nil }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SecondaryButtonStyle())
             }
 
             if zeroPitch != 0 || zeroRoll != 0 {
                 Button("Clear level zero") { zeroPitch = 0; zeroRoll = 0 }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SecondaryButtonStyle())
             }
 
             Divider().background(Theme.secondaryText.opacity(0.3))
@@ -209,7 +209,7 @@ struct PhoneSensorCard: View {
             Button(advertiser.advertising ? "Stop advertising" : "Start advertising") {
                 advertiser.advertising ? advertiser.stop() : advertiser.start()
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(SecondaryButtonStyle())
             Text("Clamp phone at the saddle, keep app open (iOS foreground only), pair ruler with SW1 hold. Ruler LEDs mirror phone attitude.")
                 .font(.caption)
                 .foregroundStyle(Theme.secondaryText)
