@@ -130,9 +130,16 @@ struct DSCCard: View {
             default: catOK = true
             }
             let q = search.trimmingCharacters(in: .whitespaces)
+            // Human-error tolerant: "51" -> M51, "m 51", "ngc869",
+            // punctuation/case ignored.
+            func norm(_ x: String) -> String {
+                x.lowercased().filter { $0.isLetter || $0.isNumber }
+            }
+            let nq = norm(q), nn = norm(obj.name)
             let qOK = q.isEmpty
-                || obj.name.localizedCaseInsensitiveContains(q)
-                || obj.type.localizedCaseInsensitiveContains(q)
+                || nn.contains(nq)
+                || norm(obj.type).contains(nq)
+                || (nq.allSatisfy(\.isNumber) && nn.contains("m" + nq))
             let alt = DSCMath.altAz(ra: obj.raDeg, dec: obj.decDeg,
                                     lat: lat, lstDeg: lst).alt
             return catOK && qOK && alt > 0
