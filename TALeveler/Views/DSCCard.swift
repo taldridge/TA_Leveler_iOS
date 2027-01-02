@@ -16,6 +16,8 @@ struct DSCCard: View {
     @State private var synced = false
     @State private var lastBeepBand = -1
     @AppStorage("dscHandheld") private var handheld = false
+    @State private var search = ""
+    @State private var category = "All"
 
     private var usingRuler: Bool { viewModel.isConnected && viewModel.status != nil }
     private var heading: Double? {
@@ -76,27 +78,81 @@ struct DSCCard: View {
         }
         .sheet(isPresented: $showPicker) {
             NavigationStack {
-                List(Catalog.objects) { obj in
-                    Button {
-                        target = obj
-                        lastBeepBand = -1
-                        showPicker = false
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(obj.name)
-                                Text("\(obj.type) · mag \(String(format: "%.1f", obj.mag))")
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Text("\(DSCMath.raString(obj.raDeg)) \(DSCMath.decString(obj.decDeg))")
-                                .font(.caption.monospaced())
-                        }
+                List {
+                    Section {
+                        categoryPicker
+                    }
+                    ForEach(filtered(now: Date())) { obj in
+                        Button {
+                            target = obj
+                            lastBeepBand = -1
+                            showPicker = false
+                        } label: { row(obj, now: Date()) }
                     }
                 }
-                .navigationTitle("Target")
+                .navigationTitle("Target (above horizon)")
+                .searchable(text: $search, prompt: "Star, planet, DSO")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { showPicker = false }
+                    }
+                }
             }
             .preferredColorScheme(.dark)
+        }
+    }
+
+    private var categoryPicker: some View {
+        HStack(spacing: 0) {
+            ForEach(["All", "Stars", "Planets", "DSO"], id: \.self) { c in
+                Button(c) { category = c }
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(category == c
+                        ? (Theme.night ? Color.black : Color.white)
+                        : Theme.secondaryText)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(category == c ? Theme.accentRed
+                                              : Theme.controlBackground)
+            }
+        }
+        .clipShape(Capsule())
+    }
+
+    private func filtered(now: Date) -> [CatalogObject] {
+        let lst = DSCMath.lstDeg(now: now, longitude: lon)
+        let all = Catalog.objects + Planets.objects(now: now)
+        return all.filter { obj in
+            let catOK: Bool
+            switch category {
+            case "Stars": catOK = obj.type.contains("tar")
+            case "Planets": catOK = obj.type == "Planet"
+            case "DSO": catOK = obj.type != "Planet" && !obj.type.contains("tar")
+            default: catOK = true
+            }
+            let q = search.trimmingCharacters(in: .whitespaces)
+            let qOK = q.isEmpty
+                || obj.name.localizedCaseInsensitiveContains(q)
+                || obj.type.localizedCaseInsensitiveContains(q)
+            let alt = DSCMath.altAz(ra: obj.raDeg, dec: obj.decDeg,
+                                    lat: lat, lstDeg: lst).alt
+            return catOK && qOK && alt > 0
+        }
+        .sorted { $0.mag < $1.mag }
+    }
+
+    private func row(_ obj: CatalogObject, now: Date) -> some View {
+        let lst = DSCMath.lstDeg(now: now, longitude: lon)
+        let aa = DSCMath.altAz(ra: obj.raDeg, dec: obj.decDeg,
+                               lat: lat, lstDeg: lst)
+        return HStack {
+            VStack(alignment: .leading) {
+                Text(obj.name)
+                Text("\(obj.type)\(obj.type == "Planet" ? "" : String(format: " · mag %.1f", obj.mag))")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text(String(format: "Alt %.0f° Az %.0f°", aa.alt, aa.az))
+                .font(.caption.monospaced())
         }
     }
 
@@ -122,6 +178,16 @@ struct DSCCard: View {
                 targetView(target: target, pointing: p, ra: rd.ra, dec: rd.dec, lst: lst)
             }
 
+            categoryPicker
+            TextField("Search above horizon", text: $search)
+                .nightField()
+            if !search.isEmpty {
+                ForEach(filtered(now: now).prefix(6)) { obj in
+                    Button { target = obj; lastBeepBand = -1; search = "" }
+                        label: { row(obj, now: now) }
+                        .buttonStyle(SecondaryButtonStyle())
+                }
+            }
             VStack(alignment: .leading, spacing: 12) {
                 Button(target == nil ? "Pick target" : "Change target") {
                     showPicker = true
