@@ -18,6 +18,7 @@ struct DSCCard: View {
     @AppStorage("dscHandheld") private var handheld = false
     @State private var search = ""
     @State private var category = "All"
+    @FocusState private var searchFocused: Bool
 
     private var usingRuler: Bool { viewModel.isConnected && viewModel.status != nil }
     private var heading: Double? {
@@ -188,11 +189,25 @@ struct DSCCard: View {
             categoryPicker
             TextField("Search above horizon", text: $search)
                 .nightField()
+                .focused($searchFocused)
+                .submitLabel(.done)
+                .onSubmit { searchFocused = false }
+                .toolbar {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button("Done") { searchFocused = false }
+                    }
+                }
             if !search.isEmpty {
                 ForEach(filtered(now: now).prefix(6)) { obj in
-                    Button { target = obj; lastBeepBand = -1; search = "" }
-                        label: { row(obj, now: now) }
-                        .buttonStyle(SecondaryButtonStyle())
+                    Button { target = obj; lastBeepBand = -1; search = ""; searchFocused = false }
+                        label: { row(obj, now: now)
+                            .frame(maxWidth: .infinity, minHeight: 48,
+                                   alignment: .leading)
+                            .padding(.horizontal, 12)
+                            .background(Theme.controlBackground)
+                            .clipShape(RoundedRectangle(cornerRadius: 10)) }
+                        .buttonStyle(.plain)
                 }
             }
             VStack(alignment: .leading, spacing: 12) {
